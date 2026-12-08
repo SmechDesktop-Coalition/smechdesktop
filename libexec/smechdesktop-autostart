@@ -1,0 +1,95 @@
+#!/bin/sh
+# SPDX-License-Identifier: GPL-3.0-or-later
+# SPDX-FileCopyrightText: 2026 Smech
+#
+# smechdesktop-autostart: the session client that kwin_wayland starts
+# (--exit-with-session).  KWin sets WAYLAND_DISPLAY/DISPLAY for it.  It:
+#   1. exports the session identity again (so it also works when run by hand),
+#   2. hands the compositor environment to D-Bus activation and the systemd user
+#      manager, so portals and D-Bus-activated services see WAYLAND_DISPLAY,
+#   3. runs the XDG autostart entries that are scoped to SmechDesktop
+#      (OnlyShowIn=SmechDesktop;), using dex if present, otherwise a small
+#      built-in runner,
+#   4. stays alive: when this process ends, KWin ends and the session is over.
+# plasmashell is never started.
+set -u
+
+export XDG_CURRENT_DESKTOP=SmechDesktop
+export XDG_SESSION_DESKTOP=SmechDesktop
+export DESKTOP_SESSION=SmechDesktop
+export XDG_SESSION_TYPE=wayland
+export QT_QPA_PLATFORMTHEME="${QT_QPA_PLATFORMTHEME:-kde}"
+
+# Helpers (smechdesktop-polkit-agent, -wallpaper, -launcher) live next to this script.
+self=$(readlink -f -- "$0")
+PATH="$(dirname -- "$self"):$PATH"
+export PATH
+
+if [ -z "${SMECHDESKTOP_SHARE:-}" ]; then
+    prefix=$(dirname -- "$(dirname -- "$self")")
+    case "$prefix" in
+        */libexec) prefix=$(dirname -- "$prefix") ;;
+    esac
+    if [ -d "$prefix/share/smechdesktop/xdg" ]; then SMECHDESKTOP_SHARE=$prefix/share/smechdesktop
+    else SMECHDESKTOP_SHARE=$prefix/config; fi
+    export SMECHDESKTOP_SHARE
+    case ":${XDG_CONFIG_DIRS:-}:" in
+        *":$SMECHDESKTOP_SHARE/xdg:"*) ;;
+        *) export XDG_CONFIG_DIRS="$SMECHDESKTOP_SHARE/xdg:${XDG_CONFIG_DIRS:-/etc/xdg}" ;;
+    esac
+fi
+
+vars="WAYLAND_DISPLAY DISPLAY XAUTHORITY XDG_CURRENT_DESKTOP XDG_SESSION_DESKTOP DESKTOP_SESSION XDG_SESSION_TYPE QT_QPA_PLATFORMTHEME XDG_CONFIG_DIRS"
+if [ -z "${SMECHDESKTOP_SKIP_DBUS_ENV:-}" ] && command -v dbus-update-activation-environment >/dev/null 2>&1; then
+    # shellcheck disable=SC2086
+    dbus-update-activation-environment --systemd $vars 2>/dev/null \
+        || dbus-update-activation-environment $vars 2>/dev/null || true
+fi
+
+# Built-in autostart runner: honours OnlyShowIn/NotShowIn/Hidden/TryExec, strips %-field codes.
+run_entry() {
+    f=$1
+    awk -v desk="$XDG_CURRENT_DESKTOP" '
+        /^\[/ { sect = ($0 == "[Desktop Entry]"); next }
+        !sect { next }
+        /^Hidden=true/ { hide = 1 }
+        /^OnlyShowIn=/ { sub(/^OnlyShowIn=/, ""); n = split($0, a, ";"); ok = 0; for (i = 1; i <= n; i++) if (a[i] == desk) ok = 1; only = 1 }
+        /^NotShowIn=/  { sub(/^NotShowIn=/, "");  n = split($0, a, ";"); for (i = 1; i <= n; i++) if (a[i] == desk) hide = 1 }
+        /^TryExec=/    { sub(/^TryExec=/, ""); try = $0 }
+        /^Exec=/       { sub(/^Exec=/, ""); ex = $0 }
+        END {
+            if (hide || (only && !ok) || ex == "") exit 1
+            gsub(/ %[a-zA-Z]/, "", ex)
+            print try "\t" ex
+        }' "$f" 2>/dev/null
+}
+
+if [ -z "${SMECHDESKTOP_NO_DEX:-}" ] && command -v dex >/dev/null 2>&1; then
+    dex --autostart --environment "$XDG_CURRENT_DESKTOP" >/dev/null 2>&1 &
+else
+    seen=""
+    oldifs=$IFS; IFS=:
+    # shellcheck disable=SC2086
+    set -- $XDG_CONFIG_DIRS
+    IFS=$oldifs
+    for dir in "$@"; do
+        for f in "$dir"/autostart/*.desktop; do
+            [ -f "$f" ] || continue
+            id=$(basename -- "$f")
+            case " $seen " in *" $id "*) continue ;; esac   # earlier dirs win
+            seen="$seen $id"
+            line=$(run_entry "$f") || continue
+            try=${line%%	*}; cmd=${line#*	}
+            if [ -n "$try" ]; then command -v "$try" >/dev/null 2>&1 || continue; fi
+            # shellcheck disable=SC2086
+            sh -c "exec $cmd" >/dev/null 2>&1 &
+        done
+    done
+fi
+
+# Session leader: stay up until KWin goes away or we are told to stop.
+trap 'kill 0 2>/dev/null; exit 0' TERM INT HUP
+while :; do
+    sleep 3600 &
+    wait $!
+done

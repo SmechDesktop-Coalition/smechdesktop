@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=SmechDesktop Wallpaper
+Comment=Desktop background (swaybg on the layer-shell background layer)
+Exec=smechdesktop-wallpaper
+TryExec=swaybg
+OnlyShowIn=SmechDesktop;
+NoDisplay=true

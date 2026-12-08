@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Lock Session
+Comment=Lock the screen (KWin links libkscreenlocker, which has a logind integration; needs a real seat to test)
+Exec=/usr/libexec/smechdesktop/smechdesktop-lock
+Icon=system-lock-screen
+Terminal=false
+NoDisplay=true
+OnlyShowIn=SmechDesktop;
+X-KDE-GlobalAccel-CommandShortcut=true

@@ -1,0 +1,16 @@
+smechdesktop (0.1.1) resolute; urgency=medium
+
+  * Pin kwin-wayland to the 6.6 series (>= 4:6.6.0~, << 4:6.7~).
+  * Depend on libqt6wlshellintegration6: Qt clients such as the polkit
+    agent cannot start in the session without Qt's xdg-shell plugin.
+  * Document the planned kwin-smechdesktop package.
+
+ -- Smech <smech@smech.xyz>  Tue, 08 Dec 2026 10:28:52 +0200
+
+smechdesktop (0.1.0) resolute; urgency=medium
+
+  * Initial release: KWin Wayland session without plasmashell, portal
+    and KWin defaults, autostart, Winbar-for-Wayland plan and protocol
+    probe.
+
+ -- Smech <smech@smech.xyz>  Tue, 08 Dec 2026 10:12:46 +0200

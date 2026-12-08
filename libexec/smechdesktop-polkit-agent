@@ -1,0 +1,15 @@
+#!/bin/sh
+# SPDX-License-Identifier: GPL-3.0-or-later
+# SPDX-FileCopyrightText: 2026 Smech
+#
+# Start the polkit authentication agent.  polkit-kde-agent-1 installs its own
+# autostart entry, but that one is limited to OnlyShowIn=KDE;, so SmechDesktop
+# starts the same agent itself.  The agent binary sits in a multiarch libexec
+# directory on Debian and Ubuntu, so look in the known places.
+for d in /usr/lib/*/libexec /usr/libexec /usr/lib/kf6 /usr/lib; do
+    if [ -x "$d/polkit-kde-authentication-agent-1" ]; then
+        exec "$d/polkit-kde-authentication-agent-1"
+    fi
+done
+echo "smechdesktop-polkit-agent: polkit-kde-agent-1 is not installed" >&2
+exit 1

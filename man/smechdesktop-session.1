@@ -1,0 +1,79 @@
+.\" SPDX-License-Identifier: GPL-3.0-or-later
+.\" SPDX-FileCopyrightText: 2026 Smech
+.TH SMECHDESKTOP-SESSION 1 "December 2026" "smechdesktop 0.1.0" "SmechDesktop"
+.SH NAME
+smechdesktop-session \- start the SmechDesktop Wayland session
+.SH SYNOPSIS
+.B smechdesktop-session
+[\fB\-\-dry\-run\fR]
+[\fB\-\-virtual\fR | \fB\-\-nested\fR]
+.SH DESCRIPTION
+.B smechdesktop-session
+is the entry point that a display manager runs for the "SmechDesktop" Wayland session.
+It exports
+.BR XDG_CURRENT_DESKTOP=SmechDesktop ,
+.BR XDG_SESSION_DESKTOP=SmechDesktop ,
+.B DESKTOP_SESSION=SmechDesktop
+and
+.BR XDG_SESSION_TYPE=wayland ,
+makes sure a D\-Bus session bus exists (re\-running itself under
+.BR dbus\-run\-session (1)
+if there is none), and then runs
+.BR kwin_wayland (1)
+with
+.B smechdesktop-autostart
+as its session client.
+.B plasmashell
+is not started.
+KWin exits when the session client exits.
+.PP
+The session client hands the compositor environment to D\-Bus activation and the systemd user manager,
+starts the XDG autostart entries whose
+.B OnlyShowIn
+lists SmechDesktop (using
+.BR dex (1)
+when installed, otherwise a built\-in runner), and then waits.
+.SH OPTIONS
+.TP
+.B \-\-dry\-run
+Print the session environment and the KWin command line, and start nothing.
+.TP
+.B \-\-virtual
+Run KWin on a virtual framebuffer. This needs no GPU and no seat and is used by the test suite.
+.TP
+.B \-\-nested
+Run KWin as a window inside the current Wayland session.
+.SH ENVIRONMENT
+.TP
+.B SMECHDESKTOP_KWIN
+KWin binary to run. Default: kwin_wayland_wrapper, or kwin_wayland if the wrapper is missing.
+.TP
+.B SMECHDESKTOP_KWIN_ARGS
+Extra arguments passed to KWin.
+.TP
+.B SMECHDESKTOP_LAUNCHER
+Command run by the Meta+Space launcher key. Default: the first of fuzzel, krunner and wofi that is installed.
+.TP
+.B SMECHDESKTOP_WALLPAPER
+Image shown as the desktop background. Default: a solid color (see SMECHDESKTOP_BG_COLOR).
+.TP
+.B SMECHDESKTOP_BG_COLOR
+Background color when no image is set. Default: #1e2a3a.
+.SH FILES
+.TP
+.I /usr/share/wayland-sessions/smechdesktop.desktop
+Session entry shown by the display manager.
+.TP
+.I /usr/share/smechdesktop/xdg/
+Default KWin, shortcut and notification configuration and autostart entries. It is placed behind the
+user's own configuration in XDG_CONFIG_DIRS.
+.TP
+.I /usr/share/xdg-desktop-portal/smechdesktop-portals.conf
+xdg\-desktop\-portal backend selection for this desktop.
+.SH SEE ALSO
+.BR kwin_wayland (1),
+.BR dbus\-run\-session (1),
+.BR portals.conf (5),
+.BR loginctl (1)
+.SH AUTHOR
+Smech <smech@smech.xyz>

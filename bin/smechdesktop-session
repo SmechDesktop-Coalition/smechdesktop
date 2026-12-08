@@ -1,0 +1,95 @@
+#!/bin/sh
+# SPDX-License-Identifier: GPL-3.0-or-later
+# SPDX-FileCopyrightText: 2026 Smech
+#
+# smechdesktop-session: Wayland session entry point (started by the display manager).
+#
+# Sets the session identity, makes sure a D-Bus session bus exists, then runs
+# kwin_wayland with libexec/smechdesktop-autostart as its session client.
+# plasmashell is never started.  KWin exits when the autostart client exits.
+#
+# Options (for testing; a display manager passes none):
+#   --dry-run   print the environment and the command, start nothing
+#   --virtual   headless KWin (virtual framebuffer), usable without a GPU or seat
+#   --nested    run KWin as a window inside the current Wayland session
+# Environment:
+#   SMECHDESKTOP_KWIN        kwin binary to use (default: kwin_wayland_wrapper, else kwin_wayland)
+#   SMECHDESKTOP_KWIN_ARGS   extra arguments for kwin
+#   SMECHDESKTOP_LIBEXEC / SMECHDESKTOP_SHARE   override the install layout (in-tree runs)
+set -eu
+
+dry=0
+mode=drm
+for a in "$@"; do
+    case "$a" in
+        --dry-run) dry=1 ;;
+        --virtual) mode=virtual ;;
+        --nested)  mode=nested ;;
+        *) echo "smechdesktop-session: unknown option $a" >&2; exit 2 ;;
+    esac
+done
+
+self=$(readlink -f -- "$0")
+prefix=$(dirname -- "$(dirname -- "$self")")
+
+# Install layout (/usr/...) first, in-tree layout (repository checkout) second.
+if [ -n "${SMECHDESKTOP_SHARE:-}" ]; then share=$SMECHDESKTOP_SHARE
+elif [ -d "$prefix/share/smechdesktop/xdg" ]; then share=$prefix/share/smechdesktop
+else share=$prefix/config; fi
+
+autostart=${SMECHDESKTOP_LIBEXEC:-}
+if [ -z "$autostart" ]; then
+    if [ -x "$prefix/libexec/smechdesktop/smechdesktop-autostart" ]; then
+        autostart=$prefix/libexec/smechdesktop
+    else
+        autostart=$prefix/libexec
+    fi
+fi
+autostart=$autostart/smechdesktop-autostart
+
+# Identity: what fastfetch/neofetch, portals and apps read to detect the desktop.
+export XDG_CURRENT_DESKTOP=SmechDesktop
+export XDG_SESSION_DESKTOP=SmechDesktop
+export DESKTOP_SESSION=SmechDesktop
+export XDG_SESSION_TYPE=wayland
+
+# Qt apps pick the KDE platform theme explicitly because XDG_CURRENT_DESKTOP is not "KDE".
+export QT_QPA_PLATFORMTHEME="${QT_QPA_PLATFORMTHEME:-kde}"
+# Our defaults (kwinrc, shortcuts, autostart entries) sit behind the user's own config.
+export XDG_CONFIG_DIRS="$share/xdg:${XDG_CONFIG_DIRS:-/etc/xdg}"
+export SMECHDESKTOP_SHARE="$share"
+
+# A D-Bus session bus is required (KWin, kglobalacceld, portals).  Normally logind/systemd
+# already provides one; otherwise re-exec ourselves inside dbus-run-session.
+if [ -z "${DBUS_SESSION_BUS_ADDRESS:-}" ] && [ "$dry" = 0 ]; then
+    if command -v dbus-run-session >/dev/null 2>&1; then
+        exec dbus-run-session -- "$self" "$@"
+    fi
+    echo "smechdesktop-session: no D-Bus session bus and dbus-run-session is missing" >&2
+    exit 1
+fi
+
+kwin=${SMECHDESKTOP_KWIN:-}
+if [ -z "$kwin" ]; then
+    kwin=$(command -v kwin_wayland_wrapper 2>/dev/null || command -v kwin_wayland 2>/dev/null || true)
+fi
+[ -n "$kwin" ] || [ "$dry" = 1 ] || { echo "smechdesktop-session: kwin_wayland not found (package kwin-wayland)" >&2; exit 1; }
+[ -n "$kwin" ] || kwin=kwin_wayland_wrapper
+
+set -- --xwayland --exit-with-session="$autostart"
+case "$mode" in
+    virtual) set -- "$@" --virtual --width 1280 --height 800 --no-lockscreen ;;
+    nested)  set -- "$@" --wayland-display "${WAYLAND_DISPLAY:?--nested needs a running Wayland session}" ;;
+esac
+# shellcheck disable=SC2086
+set -- "$@" ${SMECHDESKTOP_KWIN_ARGS:-}
+
+if [ "$dry" = 1 ]; then
+    for v in XDG_CURRENT_DESKTOP XDG_SESSION_DESKTOP DESKTOP_SESSION XDG_SESSION_TYPE QT_QPA_PLATFORMTHEME XDG_CONFIG_DIRS; do
+        eval "printf '%s=%s\n' $v \"\$$v\""
+    done
+    echo "exec: $kwin $*"
+    exit 0
+fi
+
+exec "$kwin" "$@"

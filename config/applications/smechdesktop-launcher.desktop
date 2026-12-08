@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Application Launcher
+Comment=Search and start applications
+Exec=/usr/libexec/smechdesktop/smechdesktop-launcher
+Icon=system-search
+Terminal=false
+NoDisplay=true
+OnlyShowIn=SmechDesktop;
+X-KDE-GlobalAccel-CommandShortcut=true

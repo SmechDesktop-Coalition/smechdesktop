@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=SmechDesktop PolicyKit Agent
+Comment=Authentication dialogs for privileged actions
+Exec=smechdesktop-polkit-agent
+OnlyShowIn=SmechDesktop;
+NoDisplay=true
+X-GNOME-Autostart-Phase=Initialization

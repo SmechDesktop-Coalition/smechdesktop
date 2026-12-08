@@ -1,0 +1,18 @@
+#!/usr/bin/make -f
+
+export DEB_BUILD_MAINT_OPTIONS = hardening=+all
+
+%:
+	dh $@
+
+# Nothing to compile: the session package is scripts and configuration.
+override_dh_auto_build:
+
+override_dh_auto_install:
+	$(MAKE) install DESTDIR=$(CURDIR)/debian/smechdesktop-generic PREFIX=/usr
+	$(MAKE) install-branding DESTDIR=$(CURDIR)/debian/smechdesktop-branded PREFIX=/usr
+
+override_dh_auto_test:
+ifeq (,$(filter nocheck,$(DEB_BUILD_OPTIONS)))
+	bash tests/verify.sh static
+endif

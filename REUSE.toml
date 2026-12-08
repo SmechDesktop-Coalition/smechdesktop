@@ -1,0 +1,18 @@
+version = 1
+
+# Files without an SPDX header of their own.  debian/copyright is the authoritative record for Debian;
+# this file lets the `reuse` tool agree with it.  The last matching annotation wins (precedence "override").
+
+[[annotations]]
+path = ["README.md", "REUSE.toml", ".gitignore", "debian/**", "docs/**", "packaging/**", "portals/**",
+        "session/**", "config/**", "man/**", "winbar-wayland/*.md", "winbar-wayland/data/*.desktop",
+        "winbar-wayland/src/**", "branding/smech/xdg/**", "branding/README.md"]
+precedence = "override"
+SPDX-FileCopyrightText = "2026 Smech"
+SPDX-License-Identifier = "GPL-3.0-or-later"
+
+[[annotations]]
+path = "branding/smech/icons/**"
+precedence = "override"
+SPDX-FileCopyrightText = "2026 Smech"
+SPDX-License-Identifier = "CC-BY-SA-4.0"

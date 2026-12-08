@@ -1,0 +1,14 @@
+#!/bin/sh
+# SPDX-License-Identifier: GPL-3.0-or-later
+# SPDX-FileCopyrightText: 2026 Smech
+#
+# smechdesktop-launcher: show an application launcher.  There is no plasmashell
+# start menu, so the bound key (Meta+Space) runs the first available launcher.
+# fuzzel and krunner-style launchers need no X11; fuzzel uses wlr-layer-shell,
+# which KWin implements.  Override with SMECHDESKTOP_LAUNCHER.
+if [ -n "${SMECHDESKTOP_LAUNCHER:-}" ]; then exec sh -c "exec $SMECHDESKTOP_LAUNCHER"; fi
+for l in fuzzel krunner wofi; do
+    if command -v "$l" >/dev/null 2>&1; then exec "$l"; fi
+done
+echo "smechdesktop-launcher: install fuzzel (recommended), or set SMECHDESKTOP_LAUNCHER" >&2
+exit 1

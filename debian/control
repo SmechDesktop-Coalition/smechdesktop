@@ -1,0 +1,62 @@
+Source: smechdesktop
+Section: x11
+Maintainer: Smech <smech@smech.xyz>
+Build-Depends:
+ debhelper-compat (= 13),
+ desktop-file-utils <!nocheck>,
+Standards-Version: 4.7.4
+Homepage: https://smech.xyz
+Vcs-Browser: https://git.launchpad.net/smechdesktop
+Vcs-Git: https://git.launchpad.net/smechdesktop
+
+Package: smechdesktop-generic
+Architecture: all
+Depends:
+ breeze,
+ default-dbus-session-bus | dbus-session-bus,
+ dex,
+ fuzzel,
+ gnome-keyring,
+ kglobalacceld,
+ kwin-wayland (<< 4:6.7~),
+ kwin-wayland (>= 4:6.6.0~),
+ libkscreenlocker6,
+ libqt6wlshellintegration6,
+ mako-notifier,
+ plasma-integration,
+ polkit-kde-agent-1,
+ swaybg,
+ swayidle,
+ xdg-desktop-portal,
+ xdg-desktop-portal-gtk,
+ xdg-desktop-portal-kde,
+ ${misc:Depends},
+Suggests:
+ fastfetch,
+ smechdesktop-branded,
+Description: SmechDesktop without branding
+ SmechDesktop is a small desktop environment built around KWin (kwin_wayland).
+ It does not start plasmashell. This package is the complete desktop without any
+ Smech branding: a Wayland session entry for the display manager, a session
+ launcher that sets XDG_CURRENT_DESKTOP to SmechDesktop, default KWin and
+ shortcut configuration, xdg-desktop-portal backend selection, and autostart
+ entries for a polkit agent, notifications, wallpaper and idle locking, together
+ with the helper programs they use. The session itself has no panel.
+ .
+ It is meant for derivatives that bring their own branding and for people who
+ want the desktop without it. Install smechdesktop-branded to get the actual
+ SmechDesktop experience.
+
+Package: smechdesktop-branded
+Architecture: all
+Depends:
+ hicolor-icon-theme,
+ smechdesktop-generic (= ${source:Version}),
+ ${misc:Depends},
+Description: SmechDesktop with Smech branding, the full experience
+ This is SmechDesktop as intended: the complete desktop from
+ smechdesktop-generic plus the Smech branding. The branding is the Smech
+ mascot icons (licensed CC-BY-SA-4.0) and a branding file that selects the
+ mascot as the taskbar start-button icon and sets the background color.
+ .
+ Install this package to get the actual SmechDesktop experience.

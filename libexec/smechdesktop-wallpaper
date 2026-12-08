@@ -1,0 +1,18 @@
+#!/bin/sh
+# SPDX-License-Identifier: GPL-3.0-or-later
+# SPDX-FileCopyrightText: 2026 Smech
+#
+# Draw the desktop background.  KWin has no wallpaper layer of its own (that is
+# plasmashell's job), so a layer-shell client paints it: swaybg uses
+# zwlr_layer_shell_v1 at the background layer, which KWin implements.
+#   SMECHDESKTOP_WALLPAPER   image path (overrides everything)
+#   SMECHDESKTOP_BG_COLOR    color when no image is set (overrides everything)
+# Otherwise the values come from branding.conf (keys Wallpaper, BackgroundColor); the generic desktop has no
+# branding.conf and gets a neutral grey (#2b2f36).
+command -v swaybg >/dev/null 2>&1 || { echo "smechdesktop-wallpaper: install swaybg" >&2; exit 1; }
+brand=$(dirname -- "$(readlink -f -- "$0")")/smechdesktop-brand
+image=${SMECHDESKTOP_WALLPAPER:-$("$brand" Wallpaper)}
+if [ -n "$image" ] && [ -f "$image" ]; then
+    exec swaybg -m fill -i "$image"
+fi
+exec swaybg -c "${SMECHDESKTOP_BG_COLOR:-$("$brand" BackgroundColor '#2b2f36')}"

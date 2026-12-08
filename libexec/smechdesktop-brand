@@ -1,0 +1,23 @@
+#!/bin/sh
+# SPDX-License-Identifier: GPL-3.0-or-later
+# SPDX-FileCopyrightText: 2026 Smech
+#
+# smechdesktop-brand KEY [DEFAULT]
+# Print the value of KEY from smechdesktop-branding.conf, searched in $XDG_CONFIG_HOME, then each directory of
+# $XDG_CONFIG_DIRS.  When no branding is installed (the generic desktop) or the key is absent, print DEFAULT.
+key=${1:?usage: smechdesktop-brand KEY [DEFAULT]}
+default=${2:-}
+case "$key" in *[!A-Za-z0-9_]*) echo "smechdesktop-brand: bad key" >&2; exit 2 ;; esac
+
+dirs="${XDG_CONFIG_HOME:-${HOME:-}/.config}:${XDG_CONFIG_DIRS:-/etc/xdg}"
+oldifs=$IFS; IFS=:
+# shellcheck disable=SC2086
+set -- $dirs
+IFS=$oldifs
+for d in "$@"; do
+    f="$d/smechdesktop-branding.conf"
+    [ -r "$f" ] || continue
+    v=$(sed -n "s/^$key=//p" "$f" | head -n 1)
+    if [ -n "$v" ]; then printf '%s\n' "$v"; exit 0; fi
+done
+printf '%s\n' "$default"

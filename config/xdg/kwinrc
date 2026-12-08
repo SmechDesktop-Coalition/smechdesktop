@@ -1,0 +1,41 @@
+# SmechDesktop defaults for KWin (read through XDG_CONFIG_DIRS, below the user's own ~/.config/kwinrc).
+# Key names follow KWin 6.6; verify with `make check-runtime` after a KWin bump.
+
+[org.kde.kdecoration2]
+# Window decorations: Breeze, Windows-style button order (minimize, maximize, close on the right).
+library=org.kde.breeze
+theme=Breeze
+ButtonsOnLeft=
+ButtonsOnRight=IAX
+BorderSize=Normal
+
+[Windows]
+FocusPolicy=ClickToFocus
+ElectricBorders=0
+# No hot corners: there is no plasmashell to give them meaning.
+
+[Compositing]
+Enabled=true
+Backend=OpenGL
+LatencyPolicy=Medium
+
+[Plugins]
+# Compositing defaults: blur behind translucent surfaces (layer-shell bars, menus), the rest stay minimal.
+blurEnabled=true
+contrastEnabled=true
+slidingpopupsEnabled=true
+overviewEnabled=true
+
+[Effect-blur]
+BlurStrength=8
+NoiseStrength=4
+
+[Desktops]
+Number=4
+Rows=1
+
+[ModifierOnlyShortcuts]
+# Pressing and releasing Meta alone opens the Winbar start menu over D-Bus
+# (see winbar-wayland/PLAN.md).  Without Winbar the call finds no owner and is ignored;
+# the application launcher is then Meta+Space (kglobalshortcutsrc).
+Meta=org.smechdesktop.Winbar,/Winbar,org.smechdesktop.Winbar,toggleStartMenu

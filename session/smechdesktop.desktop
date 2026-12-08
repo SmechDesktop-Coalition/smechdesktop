@@ -1,0 +1,7 @@
+[Desktop Entry]
+Name=SmechDesktop
+Comment=Standalone KWin (Wayland) desktop without plasmashell
+Exec=smechdesktop-session
+TryExec=smechdesktop-session
+Type=Application
+DesktopNames=SmechDesktop

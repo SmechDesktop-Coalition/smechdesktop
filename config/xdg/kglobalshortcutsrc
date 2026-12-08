@@ -1,0 +1,22 @@
+# SmechDesktop default global shortcuts.  Format per entry: current,default,friendly-name
+# (kglobalacceld, D-Bus activated by KWin, owns these).  KWin's own actions are in [kwin];
+# our launcher and lock actions are .desktop services in [services][...].
+
+[kwin]
+Window Close=Alt+F4,Alt+F4,Close Window
+Window Maximize=Meta+Up,Meta+Up,Maximize Window
+Window Minimize=Meta+Down,Meta+Down,Minimize Window
+Walk Through Windows=Alt+Tab,Alt+Tab,Walk Through Windows
+Walk Through Windows (Reverse)=Alt+Shift+Tab,Alt+Shift+Tab,Walk Through Windows (Reverse)
+Show Desktop=Meta+D,Meta+D,Peek at Desktop
+Overview=Meta+W,Meta+W,Toggle Overview
+Switch to Desktop 1=Ctrl+F1,Ctrl+F1,Switch to Desktop 1
+Switch to Desktop 2=Ctrl+F2,Ctrl+F2,Switch to Desktop 2
+Switch to Desktop 3=Ctrl+F3,Ctrl+F3,Switch to Desktop 3
+Switch to Desktop 4=Ctrl+F4,Ctrl+F4,Switch to Desktop 4
+
+[services][smechdesktop-launcher.desktop]
+_launch=Meta+Space,Meta+Space,Application Launcher
+
+[services][smechdesktop-lock.desktop]
+_launch=Meta+L,Meta+L,Lock Session

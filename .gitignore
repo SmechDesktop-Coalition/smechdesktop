@@ -1,0 +1,11 @@
+build/
+debian/.debhelper/
+debian/*.debhelper*
+debian/*.substvars
+debian/files
+debian/smechdesktop-generic/
+debian/smechdesktop-branded/
+debian/debhelper-build-stamp
+*.deb
+*.buildinfo
+*.changes

@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=SmechDesktop Idle and Lock
+Comment=Lock the session when idle or before sleep (ext-idle-notify + logind)
+Exec=swayidle -w timeout 600 "loginctl lock-session" before-sleep "loginctl lock-session"
+TryExec=swayidle
+OnlyShowIn=SmechDesktop;
+NoDisplay=true
