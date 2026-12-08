@@ -1,0 +1,11 @@
+#!/bin/sh
+# SPDX-License-Identifier: GPL-3.0-or-later
+# SPDX-FileCopyrightText: 2026 Smech
+#
+# smechdesktop-notifications: start mako (org.freedesktop.Notifications) coloured from the brand palette.
+# Without branding the colours are neutral greys.
+brand=$(dirname -- "$(readlink -f -- "$0")")/smechdesktop-brand
+bg=$("$brand" BackgroundColor '#1e2126')
+text=$("$brand" TextColor '#e6edf3')
+accent=$("$brand" AccentColor '#7aa2c8')
+exec mako --background-color="${bg}ee" --text-color="$text" --border-color="$accent" --progress-color="over $accent"

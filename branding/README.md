@@ -16,3 +16,17 @@ whole switch: no code path differs between generic and branded.
 To make another brand, add `branding/<name>/` with its own `branding.conf` and artwork and a package that installs it
 to `/usr/share/smechdesktop/xdg/smechdesktop-branding.conf`. Only one branding package may be installed at a time
 (they would ship the same path).
+
+## Look (added 0.1.3)
+
+```
+branding/smech/wallpapers/smechdesktop.png        generated wallpaper with the mascot as a faint watermark (CC-BY-SA-4.0)
+branding/smech/color-schemes/SmechDesktop.colors  KDE color scheme: KWin title bars and Qt apps follow it
+branding/smech/xdg/kdeglobals                     selects that scheme
+```
+
+The palette keys in `smechdesktop-branding.conf` (BackgroundColor, SurfaceColor, AccentColor, TextColor) are read by
+`smechdesktop-launcher` (fuzzel) and `smechdesktop-notifications` (mako); the generic desktop gets neutral greys.
+
+TODO before upload: `SmechDesktop.colors` was derived from Breeze Dark (kde-style-breeze-data). Confirm its license in
+that package's copyright file and record it in debian/copyright.

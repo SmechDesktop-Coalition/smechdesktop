@@ -2,7 +2,7 @@
 Type=Application
 Name=SmechDesktop Notifications
 Comment=org.freedesktop.Notifications daemon (mako, layer-shell)
-Exec=mako
+Exec=smechdesktop-notifications
 TryExec=mako
 OnlyShowIn=SmechDesktop;
 NoDisplay=true

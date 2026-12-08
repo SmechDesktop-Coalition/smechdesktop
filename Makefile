@@ -47,6 +47,9 @@ install:
 install-branding:
 	cd branding/smech/icons && find hicolor -type f -name '*.png' | while read f; do install -D -m 0644 $$f $(DESTDIR)$(sharedir)/icons/$$f; done
 	install -D -m 0644 branding/smech/xdg/smechdesktop-branding.conf $(DESTDIR)$(datadir)/xdg/smechdesktop-branding.conf
+	install -D -m 0644 branding/smech/wallpapers/smechdesktop.png $(DESTDIR)$(sharedir)/smechdesktop/wallpapers/smechdesktop.png
+	install -D -m 0644 branding/smech/color-schemes/SmechDesktop.colors $(DESTDIR)$(sharedir)/color-schemes/SmechDesktop.colors
+	install -D -m 0644 branding/smech/xdg/kdeglobals $(DESTDIR)$(datadir)/xdg/kdeglobals
 
 uninstall:
 	rm -f $(DESTDIR)$(bindir)/smechdesktop-session
