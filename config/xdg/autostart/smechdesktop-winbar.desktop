@@ -1,8 +1,0 @@
-[Desktop Entry]
-Type=Application
-Name=SmechDesktop Winbar
-Comment=Taskbar (see winbar-wayland/); skipped until smechdesktop-winbar is installed
-Exec=smechdesktop-winbar
-TryExec=smechdesktop-winbar
-OnlyShowIn=SmechDesktop;
-NoDisplay=true

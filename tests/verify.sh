@@ -27,7 +27,7 @@ static_checks() {
         check "file exists: $f" test -f "$f"
     done
 
-    check "generic Winbar entry uses a neutral icon (no Smech artwork)" grep -qx 'Icon=start-here' winbar-wayland/data/smechdesktop-winbar.desktop
+    check "SmechBar autostart entry is present" grep -qx 'Exec=smechbar' config/xdg/autostart/smechdesktop-smechbar.desktop
     check "branding.conf sets the mascot as start icon" grep -qx 'StartIcon=smechdesktop-mascot' branding/smech/xdg/smechdesktop-branding.conf
     for sz in 16 22 24 32 48 64 96 128 256 512; do
         png=branding/smech/icons/hicolor/${sz}x${sz}/apps/smechdesktop-mascot.png
@@ -51,7 +51,7 @@ static_checks() {
         # Two messages are expected and deliberate: "DesktopNames" (read by every display manager) and
         # OnlyShowIn=SmechDesktop (must equal XDG_CURRENT_DESKTOP to match; an X- prefix would never match).
         # Anything else the validator reports is a real failure.
-        vout=$(desktop-file-validate "$s" config/xdg/autostart/*.desktop config/applications/*.desktop winbar-wayland/data/*.desktop 2>&1 \
+        vout=$(desktop-file-validate "$s" config/xdg/autostart/*.desktop config/applications/*.desktop 2>&1 \
             | grep -v 'key "DesktopNames" in group' \
             | grep -v 'for key "OnlyShowIn" in group "Desktop Entry" contains an unregistered value "SmechDesktop"')
         if [ -z "$vout" ]; then ok "desktop-file-validate (only the two deliberate extensions reported)"

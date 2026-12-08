@@ -1,3 +1,15 @@
+smechdesktop (0.1.3) resolute; urgency=medium
+
+  * Branded look: palette keys, generated wallpaper, KDE color scheme and
+    kdeglobals; launcher (fuzzel) and notifications (mako) take their colors
+    from the brand file.
+  * Ship a minimal applications.menu so KWin can match clients to their
+    .desktop files (needed for X-KDE-Wayland-Interfaces).
+  * Start SmechBar (new package, the Wayland front end of the Winbar fork)
+    from the session instead of the Winbar placeholder.
+
+ -- Smech <smech@smech.xyz>  Tue, 08 Dec 2026 23:00:00 +0200
+
 smechdesktop (0.1.2) resolute; urgency=medium
 
   * Pin kwin-wayland to the 6.6 series (>= 4:6.6.0~, << 4:6.7~).

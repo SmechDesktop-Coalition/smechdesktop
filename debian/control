@@ -25,6 +25,7 @@ Depends:
  mako-notifier,
  plasma-integration,
  polkit-kde-agent-1,
+ smechbar (>= 0.1.0),
  swaybg,
  swayidle,
  xdg-desktop-portal,

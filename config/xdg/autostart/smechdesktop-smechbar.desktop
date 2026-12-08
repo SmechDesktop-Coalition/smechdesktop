@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=SmechBar
+Comment=Taskbar (smechbar package: Wayland front end of the Winbar fork)
+Exec=smechbar
+TryExec=smechbar
+OnlyShowIn=SmechDesktop;
+NoDisplay=true
