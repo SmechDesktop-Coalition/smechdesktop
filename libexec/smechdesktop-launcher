@@ -6,7 +6,7 @@
 # start menu, so the bound key (Meta+Space) runs the first available launcher.
 # fuzzel and krunner-style launchers need no X11; fuzzel uses wlr-layer-shell,
 # which KWin implements.  Override with SMECHDESKTOP_LAUNCHER.
-# fuzzel is coloured from the brand palette (smechdesktop-brand); without branding it gets neutral greys.
+# fuzzel is colored from the brand palette (smechdesktop-brand); without branding it gets neutral grays.
 if [ -n "${SMECHDESKTOP_LAUNCHER:-}" ]; then exec sh -c "exec $SMECHDESKTOP_LAUNCHER"; fi
 brand=$(dirname -- "$(readlink -f -- "$0")")/smechdesktop-brand
 hex() { "$brand" "$1" "$2" | sed 's/^#//'; }

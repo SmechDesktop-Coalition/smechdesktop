@@ -8,7 +8,7 @@
 #   SMECHDESKTOP_WALLPAPER   image path (overrides everything)
 #   SMECHDESKTOP_BG_COLOR    color when no image is set (overrides everything)
 # Otherwise the values come from branding.conf (keys Wallpaper, BackgroundColor); the generic desktop has no
-# branding.conf and gets a neutral grey (#2b2f36).
+# branding.conf and gets a neutral gray (#2b2f36).
 command -v swaybg >/dev/null 2>&1 || { echo "smechdesktop-wallpaper: install swaybg" >&2; exit 1; }
 brand=$(dirname -- "$(readlink -f -- "$0")")/smechdesktop-brand
 image=${SMECHDESKTOP_WALLPAPER:-$("$brand" Wallpaper)}

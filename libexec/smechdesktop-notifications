@@ -2,8 +2,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # SPDX-FileCopyrightText: 2026 Smech
 #
-# smechdesktop-notifications: start mako (org.freedesktop.Notifications) coloured from the brand palette.
-# Without branding the colours are neutral greys.
+# smechdesktop-notifications: start mako (org.freedesktop.Notifications) colored from the brand palette.
+# Without branding the colors are neutral grays.
 brand=$(dirname -- "$(readlink -f -- "$0")")/smechdesktop-brand
 bg=$("$brand" BackgroundColor '#1e2126')
 text=$("$brand" TextColor '#e6edf3')
