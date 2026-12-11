@@ -28,5 +28,6 @@ branding/smech/xdg/kdeglobals                     selects that scheme
 The palette keys in `smechdesktop-branding.conf` (BackgroundColor, SurfaceColor, AccentColor, TextColor) are read by
 `smechdesktop-launcher` (fuzzel) and `smechdesktop-notifications` (mako); the generic desktop gets neutral grays.
 
-TODO before upload: `SmechDesktop.colors` was derived from Breeze Dark (kde-style-breeze-data). Confirm its license in
-that package's copyright file and record it in debian/copyright.
+`SmechDesktop.colors` was derived from Breeze Dark (kde-style-breeze-data). It keeps Breeze's own header, so it is
+LGPL-2.0-or-later (not GPL-3.0-or-later like the rest of this directory), with the original authors credited and a
+copyright line for the color changes. This is recorded in `debian/copyright` and `LICENSES/LGPL-2.0-or-later.txt`.

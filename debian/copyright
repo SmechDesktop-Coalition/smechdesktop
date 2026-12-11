@@ -10,6 +10,19 @@ Files: debian/*
 Copyright: 2026 Smech
 License: GPL-3+
 
+Files: branding/smech/color-schemes/SmechDesktop.colors
+Copyright: Andrew Lake <jamboarder@gmail.com>
+ Marco Martin <notmart@gmail.com>
+ Nate Graham <nate@kde.org>
+ Noah Davis <noahadvs@gmail.com>
+ Neal Gompa <ngompa@kde.org>
+ David Redondo <kde@david-redondo.de>
+ Thomas Duckworth <tduck973564@gmail.com>
+ 2026 Smech
+License: LGPL-2+
+Comment: Derived from the Breeze Dark color scheme of KDE (package kde-style-breeze-data), with the
+ colors changed.  The file keeps its original SPDX header, LGPL-2.0-or-later.
+
 Files: branding/smech/icons/*
 Copyright: 2026 Smech
 License: CC-BY-SA-4.0
@@ -476,3 +489,11 @@ License: CC-BY-SA-4.0
  public licenses.
  .
  Creative Commons may be contacted at creativecommons.org.
+
+License: LGPL-2+
+ This package is free software; you can redistribute it and/or modify it under the terms of the
+ GNU Library General Public License as published by the Free Software Foundation; either version 2
+ of the License, or (at your option) any later version.
+ .
+ On Debian systems, the complete text of the GNU Library General Public License version 2 can be
+ found in "/usr/share/common-licenses/LGPL-2".
