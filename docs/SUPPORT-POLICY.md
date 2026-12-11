@@ -28,7 +28,8 @@ upstream's stable branch ourselves.
 
 ## Calendar
 
-Fix releases are published on the **1st of the month**.
+Fix releases are published on the **1st of the month**, always, for consistency. That includes public holidays
+(for example 1 January): the release automation and the maintainer cover holidays, so the day does not move.
 
 ### First cycle (exceptional: it starts in January)
 
@@ -89,6 +90,29 @@ Rules for X:
 - **Not a promise yet.** There is no flavor today and no application has been made. Until there is, X is the
   plan for how an LTS flavor release would be kept supported, not a commitment to users.
 
+## Archive users and the update process (once there is a flavor)
+
+A release is *published* on the 1st of the month in SmechDesktop's own repository and PPA. Users of an Ubuntu
+flavor get their packages from the Ubuntu archive instead, and an update to a released Ubuntu series goes through
+Canonical's process for stable release updates (SRU: a bug report, review by the SRU team, a period in
+`-proposed`, and verification) before it reaches them. For archive users a fix release therefore arrives some time
+after the 1st, not on it. Emergency sub-releases would go through Canonical's security process instead.
+
+**The X releases are where we go through all of these processes, for every one of their fixes.** An X release is
+the one a flavor ships as its LTS, so it is the one whose archive users depend on us for three years; its fix
+releases are prepared early enough for the SRU period to end close to the 1st, and its sub-releases are
+coordinated with Canonical's security team. This is a plan, not a promise, until there is a flavor.
+
+**We will ask Canonical for a standing exception for the monthly fix releases** (a "microrelease" exception, of the
+kind KDE's Plasma bug-fix releases have for Kubuntu), so that each monthly SRU does not need its whole justification
+argued again: the release contains only upstream's fixes or reviewed cherry-picks, recorded as required below. The
+exact conditions of such an exception have to be checked on Ubuntu's SRU documentation before the application.
+
+The flavor skips the interim (non-LTS) Ubuntu releases and ships only LTS releases. An Ubuntu LTS flavor release only
+ever ships an X release: that is what X is for, and the non-X yearly releases
+(`0.2.x`, `0.4.x`, `0.6.x`, ...) never land in an LTS. So the LTS archive effort (SRU, security coordination) is about
+X releases only. The non-X yearly releases are published on the 1st in the repository and the PPA as before.
+
 ## Security fixes
 
 - A critical security fix for KWin does **not** wait for the first of the month. It is released as soon as
@@ -132,10 +156,15 @@ for the reviewer, not a replacement for review.
 
 ## Open items
 
-- Whether the 1st of the month stays as the fix-release day when it falls on a public holiday (for example
-  1 January) is undecided.
-- The minimum Qt and KDE Frameworks versions for `0.2.0` have not been measured yet.
-- The X releases follow the same 1st-of-the-month pattern as the monthly fix releases (January through October),
-  starting in the January after the LTS release's first year. Whether the flavor's archive timing (feature freeze
-  and beta of the following April) leaves enough time after a December release has to be checked before the
-  first application.
+- The exact conditions Canonical sets for a standing (microrelease) exception, and whether the monthly fix releases
+  meet them as they are (decided: we will ask; not checked yet).
+- The minimum KDE Frameworks version for `0.2.0` has not been measured yet. (Decided: `0.2.0` uses **Qt 6.10**,
+  the Qt that goes with KWin 6.6, its KWin series.)
+
+## Notes on the X release timing
+
+The X releases follow the same 1st-of-the-month pattern as the monthly fix releases (January through October),
+starting in the January after the LTS release's first year. The flavor's archive deadlines (feature freeze and beta
+of the following April) come a few months after a December release; the team's assessment is that the release can
+be packaged and shipped in time. That assessment is to be confirmed against the actual dates of the Ubuntu cycle
+before the first application.
