@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=SmechDesktop Settings
+Comment=Taskbar, appearance and window settings for SmechDesktop
+Exec=smechdesktop-settings
+Icon=preferences-system
+Terminal=false
+Categories=Settings;DesktopSettings;
+Keywords=settings;taskbar;appearance;windows;colors;wallpaper;
+OnlyShowIn=SmechDesktop;
