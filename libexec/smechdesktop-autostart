@@ -20,6 +20,17 @@ export DESKTOP_SESSION=SmechDesktop
 export XDG_SESSION_TYPE=wayland
 export QT_QPA_PLATFORMTHEME="${QT_QPA_PLATFORMTHEME:-kde}"
 
+# KWin may have been started with private plugin, QML and data paths (see smechdesktop-session).  Put the
+# original values back, so none of the programs started from here inherits them.
+if [ "${SMECHDESKTOP_KWIN_PRIVATE:-}" = 1 ]; then
+    for v in QT_PLUGIN_PATH QML_IMPORT_PATH XDG_DATA_DIRS; do
+        eval "o=\${SMECHDESKTOP_ORIG_$v-__unset__}"
+        if [ "$o" = __unset__ ]; then unset "$v"; else export "$v=$o"; fi
+        unset "SMECHDESKTOP_ORIG_$v"
+    done
+    unset SMECHDESKTOP_KWIN_PRIVATE
+fi
+
 # Helpers (smechdesktop-polkit-agent, -wallpaper, -launcher) live next to this script.
 self=$(readlink -f -- "$0")
 PATH="$(dirname -- "$self"):$PATH"

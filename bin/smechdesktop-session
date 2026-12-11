@@ -69,12 +69,32 @@ if [ -z "${DBUS_SESSION_BUS_ADDRESS:-}" ] && [ "$dry" = 0 ]; then
     exit 1
 fi
 
+# KWin: SmechDesktop's own build (package kwin-smechdesktop, installed in a private prefix so it can sit
+# next to Plasma's KWin) when it is present, otherwise whatever kwin_wayland_wrapper/kwin_wayland the
+# system has.  The private build finds its libraries through an RPATH, but its Qt plugins, QML modules and
+# data files are not on the default search paths, so KWin gets them added.  smechdesktop-autostart puts the
+# original values back, so the programs started in the session never see KWin's private paths.
+kwin_prefix=${SMECHDESKTOP_KWIN_PREFIX:-/usr/lib/kwin-smechdesktop}
 kwin=${SMECHDESKTOP_KWIN:-}
+if [ -z "$kwin" ] && [ -x "$kwin_prefix/bin/kwin_wayland_wrapper" ]; then
+    kwin=$kwin_prefix/bin/kwin_wayland_wrapper
+fi
 if [ -z "$kwin" ]; then
     kwin=$(command -v kwin_wayland_wrapper 2>/dev/null || command -v kwin_wayland 2>/dev/null || true)
 fi
-[ -n "$kwin" ] || [ "$dry" = 1 ] || { echo "smechdesktop-session: kwin_wayland not found (package kwin-wayland)" >&2; exit 1; }
+[ -n "$kwin" ] || [ "$dry" = 1 ] || { echo "smechdesktop-session: kwin_wayland not found (package kwin-smechdesktop)" >&2; exit 1; }
 [ -n "$kwin" ] || kwin=kwin_wayland_wrapper
+case "$kwin" in
+    "$kwin_prefix"/*)
+        export SMECHDESKTOP_KWIN_PRIVATE=1
+        export SMECHDESKTOP_ORIG_QT_PLUGIN_PATH="${QT_PLUGIN_PATH-__unset__}"
+        export SMECHDESKTOP_ORIG_QML_IMPORT_PATH="${QML_IMPORT_PATH-__unset__}"
+        export SMECHDESKTOP_ORIG_XDG_DATA_DIRS="${XDG_DATA_DIRS-__unset__}"
+        export QT_PLUGIN_PATH="$kwin_prefix/lib/plugins${QT_PLUGIN_PATH:+:$QT_PLUGIN_PATH}"
+        export QML_IMPORT_PATH="$kwin_prefix/lib/qml${QML_IMPORT_PATH:+:$QML_IMPORT_PATH}"
+        export XDG_DATA_DIRS="$kwin_prefix/share:${XDG_DATA_DIRS:-/usr/local/share:/usr/share}"
+        ;;
+esac
 
 set -- --xwayland --exit-with-session="$autostart"
 case "$mode" in
@@ -85,8 +105,9 @@ esac
 set -- "$@" ${SMECHDESKTOP_KWIN_ARGS:-}
 
 if [ "$dry" = 1 ]; then
-    for v in XDG_CURRENT_DESKTOP XDG_SESSION_DESKTOP DESKTOP_SESSION XDG_SESSION_TYPE QT_QPA_PLATFORMTHEME XDG_CONFIG_DIRS; do
-        eval "printf '%s=%s\n' $v \"\$$v\""
+    for v in XDG_CURRENT_DESKTOP XDG_SESSION_DESKTOP DESKTOP_SESSION XDG_SESSION_TYPE QT_QPA_PLATFORMTHEME XDG_CONFIG_DIRS \
+             SMECHDESKTOP_KWIN_PRIVATE QT_PLUGIN_PATH QML_IMPORT_PATH XDG_DATA_DIRS; do
+        eval "printf '%s=%s\n' $v \"\${$v:-}\""
     done
     echo "exec: $kwin $*"
     exit 0
