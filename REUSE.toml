@@ -6,7 +6,7 @@ version = 1
 [[annotations]]
 path = ["README.md", "REUSE.toml", ".gitignore", "debian/**", "docs/**", "packaging/**", "portals/**",
         "session/**", "config/**", "man/**", "winbar-wayland/*.md", "winbar-wayland/data/*.desktop",
-        "winbar-wayland/src/**", "branding/smech/xdg/**", "branding/README.md"]
+        "winbar-wayland/src/**", "branding/smech/xdg/smechdesktop-branding.conf", "branding/README.md"]
 precedence = "override"
 SPDX-FileCopyrightText = "2026 Smech"
 SPDX-License-Identifier = "GPL-3.0-or-later"

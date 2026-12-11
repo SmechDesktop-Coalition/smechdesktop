@@ -11,6 +11,7 @@ Copyright: 2026 Smech <andreiionutstefan.smech@gmail.com>, <smech@smech.xyz>
 License: GPL-3+
 
 Files: branding/smech/color-schemes/SmechDesktop.colors
+ branding/smech/xdg/kdeglobals
 Copyright: Andrew Lake <jamboarder@gmail.com>
  Marco Martin <notmart@gmail.com>
  Nate Graham <nate@kde.org>
@@ -21,7 +22,8 @@ Copyright: Andrew Lake <jamboarder@gmail.com>
  2026 Smech <andreiionutstefan.smech@gmail.com>, <smech@smech.xyz>
 License: LGPL-2+
 Comment: Derived from the Breeze Dark color scheme of KDE (package kde-style-breeze-data), with the
- colors changed.  The file keeps its original SPDX header, LGPL-2.0-or-later.
+ colors changed (the files differ from /usr/share/color-schemes/BreezeDark.colors in their color
+ values only).  Each file keeps its original SPDX header, LGPL-2.0-or-later.
 
 Files: branding/smech/icons/*
 Copyright: 2026 Smech <andreiionutstefan.smech@gmail.com>, <smech@smech.xyz>
@@ -55,6 +57,15 @@ License: GPL-3+
  .
  On Debian systems, the complete text of the GNU General Public
  License version 3 can be found in "/usr/share/common-licenses/GPL-3".
+
+Files: LICENSES/LGPL-2.0-or-later.txt
+Copyright: 1991 Free Software Foundation, Inc. <https://fsf.org/>
+License: LGPL-2
+ Everyone is permitted to copy and distribute verbatim copies
+ of this license document, but changing it is not allowed.
+ .
+ On Debian systems, the complete text of the GNU Library General Public
+ License version 2 can be found in "/usr/share/common-licenses/LGPL-2".
 
 Files: LICENSES/CC-BY-SA-4.0.txt
 Copyright: Creative Commons Corporation
