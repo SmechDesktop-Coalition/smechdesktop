@@ -8,6 +8,7 @@
 #   make install-branding install the Smech branding (icons + branding.conf) only
 #   make deb              build the Debian/Ubuntu packages (needs devscripts/dpkg-dev)
 #   make check-packages   inspect the built .deb files (generic has no branding, branded has it)
+#   make check-settings-ui  click through the installed settings app in a nested session (needs SmechBar's test harness)
 
 PREFIX     ?= /usr
 DESTDIR    ?=
@@ -16,7 +17,7 @@ libexecdir  = $(PREFIX)/libexec/smechdesktop
 sharedir    = $(PREFIX)/share
 datadir     = $(sharedir)/smechdesktop
 
-.PHONY: all check probe check-runtime install install-branding uninstall deb check-packages clean
+.PHONY: all check probe check-runtime install install-branding uninstall deb check-packages check-settings-ui clean
 
 all: probe
 
@@ -63,6 +64,9 @@ deb:
 
 check-packages:
 	bash tests/verify-packages.sh ..
+
+check-settings-ui:
+	bash tests/ui-settings.sh
 
 clean:
 	rm -rf build
