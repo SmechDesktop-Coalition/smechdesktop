@@ -29,12 +29,16 @@ for f in usr/bin/smechdesktop-session usr/share/wayland-sessions/smechdesktop.de
 done
 n=$(list "$B" | grep -c 'smechdesktop-mascot.png'); [ "$n" = 10 ] && ok "branded ships 10 mascot icon sizes" || bad "branded ships $n mascot icons (expected 10)"
 list "$B" | grep -q 'usr/share/smechdesktop/xdg/smechdesktop-branding.conf' && ok "branded ships the branding file" || bad "branding file missing from branded"
-n=$(list "$B" | grep -vE '/usr/share/doc/|/usr/share/icons/|smechdesktop-branding.conf|/$' | grep -c .)
-[ "$n" = 0 ] && ok "branded ships nothing but branding and docs" || bad "branded ships $n unexpected files"
+for f in usr/share/color-schemes/SmechDesktop.colors usr/share/smechdesktop/wallpapers/smechdesktop.png usr/share/smechdesktop/xdg/kdeglobals; do
+    list "$B" | grep -q "$f\$" && ok "branded ships the look file /$f" || bad "branded is missing /$f"
+done
+n=$(list "$B" | grep -vE '/usr/share/doc/|/usr/share/icons/|smechdesktop-branding.conf|/usr/share/color-schemes/SmechDesktop.colors$|/usr/share/smechdesktop/wallpapers/smechdesktop.png$|/usr/share/smechdesktop/xdg/kdeglobals$|/$' | grep -c .)
+[ "$n" = 0 ] && ok "branded ships nothing but branding, the look files and docs" || bad "branded ships $n unexpected files"
 dep "$B" | grep -q 'smechdesktop-generic (= ' && ok "branded depends on generic (same version)" || bad "branded dependencies wrong: $(dep "$B")"
 dep "$G" | grep -q 'libqt6wlshellintegration6' && ok "generic depends on libqt6wlshellintegration6 (Qt apps need its xdg-shell plugin)" || bad "generic does not depend on libqt6wlshellintegration6"
-dep "$G" | grep -q 'kwin-wayland (>= 4:6.6.0~)' && dep "$G" | grep -q 'kwin-wayland (<< 4:6.7~)' && ok "generic pins kwin-wayland to the 6.6 series" || bad "kwin-wayland is not pinned: $(dep "$G" | tr ',' '
+dep "$G" | grep -q 'kwin-smechdesktop (>= 6.6.7)' && ok "generic depends on kwin-smechdesktop (>= 6.6.7)" || bad "kwin-smechdesktop dependency wrong: $(dep "$G" | tr ',' '
 ' | grep kwin)"
+dep "$G" | grep -q 'kwin-wayland' && bad "generic still depends on or pins kwin-wayland" || ok "generic does not depend on Plasma's kwin-wayland"
 dep "$G" | grep -q 'smechdesktop-branded' && bad "generic depends on branded" || ok "generic does not depend on branded"
 
 t=$(mktemp -d); dpkg-deb -x "$G" "$t/g"; dpkg-deb -x "$B" "$t/b"
