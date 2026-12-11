@@ -132,7 +132,9 @@ Each yearly release notes:
 
 1. The **KWin series** it ships (for example "6.6 series").
 2. The **minimum Qt and KDE Frameworks versions** it needs from the base system. KWin is isolated in its
-   own prefix, but the libraries underneath are the base system's.
+   own prefix, but the libraries underneath are the base system's. These numbers are upstream's: they are the
+   ones the KWin series sets in its own `CMakeLists.txt` (`QT_MIN_VERSION`, `KF6_MIN_VERSION`), not something we
+   measure. For `0.2.0` (KWin 6.6, checked on 6.6.7) they are **Qt 6.10.0** and **KDE Frameworks 6.22.0**.
 3. The **base systems** it is tested on.
 
 ## Rules for cherry-picked fixes
@@ -154,12 +156,34 @@ for the reviewer, not a replacement for review.
 - Fixes for components other than KWin through this schedule. Other components follow their own packages in
   the archive.
 
+## Proposed conditions for the standing exception (a template, to be customized to Canonical's conditions)
+
+This is a universal starting point, not a fixed list: Canonical has been asked, and the conditions below are adjusted
+to whatever it answers.
+
+The exception is asked for on the basis of **SmechDesktop's own QA**: the team that makes the monthly fix releases is
+also the one that tests them, and projects that hold a microrelease exception cherry-pick fixes as well. This is
+what the KWin fork is for (`kwin-smechdesktop`: the branch `upstream/6.6` follows upstream's series and `smech/6.6`
+carries our fixes on top, see `docs/KWIN-FORK.md` in the `kwin-smechdesktop` repository): the cherry-picked fixes are applied, reviewed and tested in a
+tree we maintain, and each release is cut from it. For `0.2.x` (KWin 6.6) no picks of our own are expected: upstream
+still ships fixes for 6.6, and the fix releases take upstream's point releases. The fork's own picking is for later
+KWin series, once upstream has stopped fixing them. What we offer for the monthly fix releases of the X line:
+
+1. **Fixes only.** No new features, no change of KWin series, no change of the package set.
+2. **Every change recorded and reviewed.** Each fix has the upstream commit, why it was chosen, who chose it and the
+   release it first appeared in (see "Rules for cherry-picked fixes"). A person has looked at every fix.
+3. **A fixed schedule.** Ten releases a year on the 1st, January through October; nothing scheduled in November and
+   December; emergency sub-releases only for critical security fixes.
+4. **No effect on the rest of the archive.** KWin lives in the private prefix `/usr/lib/kwin-smechdesktop`, so it
+   neither replaces Ubuntu's KWin nor changes libraries that other packages use.
+5. **A test plan for every release**, with the results written into the SRU bug: the package checks, the UI test in
+   the nested session, and a manual smoke test.
+6. **Named contacts** for the SRU bugs: the uploaders who answer Canonical's questions.
+
 ## Open items
 
-- The exact conditions Canonical sets for a standing (microrelease) exception, and whether the monthly fix releases
-  meet them as they are (decided: we will ask; not checked yet).
-- The minimum KDE Frameworks version for `0.2.0` has not been measured yet. (Decided: `0.2.0` uses **Qt 6.10**,
-  the Qt that goes with KWin 6.6, its KWin series.)
+- Whether Canonical accepts these conditions, and any further conditions it sets (decided: we will ask; not asked
+  yet). The exact rules of such an exception have to be read in Ubuntu's SRU documentation before the application.
 
 ## Notes on the X release timing
 
