@@ -20,6 +20,7 @@ freeze. It ships its own KWin (package `kwin-smechdesktop`, installed in the pri
 |---|---|
 | `0.N.0` | The **yearly release**. It names the KWin series it ships and may change the package set, the look and the behavior. |
 | `0.N.1` to `0.N.10` | **Monthly fix releases.** They contain fixes only: no new features, no change of KWin series. |
+| `0.N.P.S` | An **emergency sub-release**, only for a critical security fix that must not wait for the next scheduled release: the fourth number counts up from 1 after the latest fix release `0.N.P` of that line, for example `0.3.20.1`, then `0.3.20.2`. It carries nothing else, no ordinary fixes and no features. It does not use up a patch number: the next scheduled release is a normal release as always, still `0.3.21`, and contains everything the sub-releases fixed plus its own normal fixes. |
 
 A fix release takes upstream's own point release of the KWin series while upstream publishes them. When
 upstream has stopped, or for a series it does not keep fixing, we cherry-pick individual fixes from
@@ -68,7 +69,12 @@ Rules for X:
 - **Fixes only.** No new features, no change of KWin series, no change of the package set. This is the same
   rule as for the monthly fix releases.
 - **Cadence.** The same as in year one: ten scheduled fix releases a year, on the 1st of the month from January
-  through October, and no scheduled release in November. Security fixes still go out of band.
+  through October. The two months at the end of every year, **November and December, have no scheduled release,
+  and this applies to X releases too**: the gap is the same for every maintained line, and an X line gets no
+  December release of its own (December belongs to the next yearly `0.N.0`). The gap is working time, not a break
+  in support: the next X release (the one on 1 January) simply bundles the security fixes that upstream published
+  during the two months of the gap into one release. A **critical** fix does not wait for it: it goes out at once as
+  a sub-release (`0.N.P.1`, see "Version numbers") of the last X release.
 - **Source of the fixes.** More cherry-picking. When upstream has stopped publishing point releases of the KWin
   series, the fixes are picked one by one from upstream's stable branch and from SmechDesktop's own `main`
   branch, with the recording and review rules below. We control both the desktop and the flavor packaging
@@ -86,8 +92,12 @@ Rules for X:
 ## Security fixes
 
 - A critical security fix for KWin does **not** wait for the first of the month. It is released as soon as
-  a fix is available and has been tested, as an extra fix release. This also applies in November and
-  December, after the last scheduled fix release.
+  a fix is available and has been tested, as a **sub-release** (`0.N.P.1`, `0.N.P.2`, ... see "Version numbers"),
+  for every maintained line, X releases included. This also applies in November and December, after the last
+  scheduled fix release.
+- Security fixes that are not critical wait for the next scheduled fix release. After the two-month gap at the end
+  of the year that release bundles everything upstream published in the gap into one release (see the extended
+  branch for X).
 - Fixes are supported for a yearly release until the next yearly release is published. The one exception is the
   release that a flavor ships as its LTS, which stays supported for three years through X (see above).
 - We watch KDE's security advisories and the Debian and Ubuntu security trackers for KWin.
