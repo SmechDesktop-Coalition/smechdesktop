@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=SmechDesktop start menu
+Comment=Start menu (winbar-wl, the Wayland port of Winbar's start menu); the Meta key and the start button of SmechBar open it
+Exec=winbar-wl
+TryExec=winbar-wl
+OnlyShowIn=SmechDesktop;
+NoDisplay=true
