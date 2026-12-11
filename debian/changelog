@@ -7,7 +7,8 @@ smechdesktop (0.2.0) UNRELEASED; urgency=medium
     paths are given to KWin only.
   * New package smechdesktop-settings: a Qt 6 and Kirigami settings app
     (Taskbar, Appearance and Windows pages), with a manual page.
-    Recommended by smechdesktop-generic.
+    Recommended by smechdesktop-generic.  It depends on qt6-svg-plugins:
+    without it Qt cannot draw the Breeze icons, which are SVG files.
   * Correct the license records: SmechDesktop.colors and kdeglobals are
     derived from Breeze Dark and stay LGPL-2.0-or-later (they were listed as
     GPL-3+).
