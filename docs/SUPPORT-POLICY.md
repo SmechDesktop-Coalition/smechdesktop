@@ -73,9 +73,13 @@ Rules for X:
   series, the fixes are picked one by one from upstream's stable branch and from SmechDesktop's own `main`
   branch, with the recording and review rules below. We control both the desktop and the flavor packaging
   that ships it, so a fix needs no outside agreement to be released.
-- **Which release gets X.** Only the yearly release that a flavor ships as its LTS. Every other yearly release
-  is supported until the next one is published, as before. Which release that is will be decided when the
-  flavor exists.
+- **Which release gets X.** The **December release of every odd year**, every two years, is an LTS release and a
+  SmechDesktop X release: `0.3.0` (2027-12-20), `0.5.0` (December 2029), `0.7.0` (December 2031), and so on. It
+  is the release a flavor ships for the Ubuntu LTS of the following April (`0.3.0` for 28.04). Every other
+  yearly release (`0.2.0`, `0.4.0`, `0.6.0`, ...) is supported until the next one is published, as before.
+- **Overlap.** The X releases of one LTS line run next to the fix releases of the later yearly releases. For
+  example in 2029 the maintainers publish `0.3.11` to `0.3.20` (X, year 2) and `0.4.1` to `0.4.10`, and in 2030
+  `0.3.21` to `0.3.30` (X, year 3) and `0.5.1` to `0.5.10`. At most three lines are maintained at once.
 - **Not a promise yet.** There is no flavor today and no application has been made. Until there is, X is the
   plan for how an LTS flavor release would be kept supported, not a commitment to users.
 
@@ -112,7 +116,7 @@ for the reviewer, not a replacement for review.
 
 - New features in fix releases.
 - Support for a yearly release after the next one is published, except the extended branch (X) of a flavor's
-  LTS release.
+  LTS release (the December release of every odd year).
 - Fixes for components other than KWin through this schedule. Other components follow their own packages in
   the archive.
 
@@ -121,5 +125,7 @@ for the reviewer, not a replacement for review.
 - Whether the 1st of the month stays as the fix-release day when it falls on a public holiday (for example
   1 January) is undecided.
 - The minimum Qt and KDE Frameworks versions for `0.2.0` have not been measured yet.
-- Which yearly release becomes the flavor's LTS (and so gets X) is undecided, and so are the calendar dates of
-  the X releases; they follow the same 1st-of-the-month pattern from the January after the first year.
+- The X releases follow the same 1st-of-the-month pattern as the monthly fix releases (January through October),
+  starting in the January after the LTS release's first year. Whether the flavor's archive timing (feature freeze
+  and beta of the following April) leaves enough time after a December release has to be checked before the
+  first application.
