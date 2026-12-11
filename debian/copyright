@@ -18,7 +18,7 @@ Copyright: Andrew Lake <jamboarder@gmail.com>
  Neal Gompa <ngompa@kde.org>
  David Redondo <kde@david-redondo.de>
  Thomas Duckworth <tduck973564@gmail.com>
- 2026 Smech
+ 2026 Smech <andreiionutstefan.smech@gmail.com>, <smech@smech.xyz>
 License: LGPL-2+
 Comment: Derived from the Breeze Dark color scheme of KDE (package kde-style-breeze-data), with the
  colors changed.  The file keeps its original SPDX header, LGPL-2.0-or-later.
