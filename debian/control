@@ -43,6 +43,7 @@ Depends:
  xdg-desktop-portal-kde,
  ${misc:Depends},
 Recommends:
+ smechbar-startmenu,
  smechdesktop-settings,
 Suggests:
  fastfetch,
