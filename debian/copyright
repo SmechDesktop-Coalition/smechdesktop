@@ -3,11 +3,11 @@ Upstream-Name: smechdesktop
 Upstream-Contact: Smech <smech@smech.xyz>
 
 Files: *
-Copyright: 2026 Smech
+Copyright: 2026 Smech <andreiionutstefan.smech@gmail.com>, <smech@smech.xyz>
 License: GPL-3+
 
 Files: debian/*
-Copyright: 2026 Smech
+Copyright: 2026 Smech <andreiionutstefan.smech@gmail.com>, <smech@smech.xyz>
 License: GPL-3+
 
 Files: branding/smech/color-schemes/SmechDesktop.colors
@@ -24,7 +24,7 @@ Comment: Derived from the Breeze Dark color scheme of KDE (package kde-style-bre
  colors changed.  The file keeps its original SPDX header, LGPL-2.0-or-later.
 
 Files: branding/smech/icons/*
-Copyright: 2026 Smech
+Copyright: 2026 Smech <andreiionutstefan.smech@gmail.com>, <smech@smech.xyz>
 License: CC-BY-SA-4.0
 Comment: The Smech mascot, commissioned from a freelance designer in 2026.
  Under section 10 of the commissioning platform's Terms of Service the
