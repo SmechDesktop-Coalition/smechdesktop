@@ -11,14 +11,17 @@ qt_standard_project_setup(REQUIRES 6.5)
 include(GNUInstallDirs)
 
 # The logic (file editor, validation, apply) as a library, so the tests can use it without a window.
-add_library(settingscore STATIC src/ConfigFile.cpp src/Backend.cpp src/SystemInfo.cpp)
+add_library(settingscore STATIC src/ConfigFile.cpp src/Backend.cpp src/SystemInfo.cpp src/Catalog.cpp)
 target_include_directories(settingscore PUBLIC src)
 target_link_libraries(settingscore PUBLIC Qt6::Core Qt6::Gui Qt6::DBus)
 
 qt_add_executable(smechdesktop-settings src/main.cpp)
+set_source_files_properties(data/smechdesktop-settings.svg PROPERTIES QT_RESOURCE_ALIAS qml/smechdesktop-settings.svg)
 qt_add_qml_module(smechdesktop-settings
     URI SmechDesktop.Settings
     VERSION 1.0
+    RESOURCES
+        data/smechdesktop-settings.svg
     QML_FILES
         qml/Main.qml
         qml/Card.qml
@@ -33,12 +36,20 @@ qt_add_qml_module(smechdesktop-settings
         qml/AppearancePage.qml
         qml/WindowsPage.qml
         qml/SystemPage.qml
+        qml/FontsPage.qml
+        qml/InputPage.qml
+        qml/ApplicationsPage.qml
+        qml/SessionPage.qml
+        qml/SettingFont.qml
+        qml/SettingApp.qml
+        qml/StartupRow.qml
 )
 target_link_libraries(smechdesktop-settings PRIVATE settingscore Qt6::Gui Qt6::Qml Qt6::Quick Qt6::QuickControls2)
 
 install(TARGETS smechdesktop-settings RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
 install(FILES data/smechdesktop-settings.desktop DESTINATION ${CMAKE_INSTALL_DATADIR}/applications)
 install(FILES data/smechdesktop-settings.1 DESTINATION ${CMAKE_INSTALL_MANDIR}/man1)
+install(FILES data/smechdesktop-settings.svg DESTINATION ${CMAKE_INSTALL_DATADIR}/icons/hicolor/scalable/apps)
 
 enable_testing()
 qt_add_executable(tst_settings tests/tst_settings.cpp)

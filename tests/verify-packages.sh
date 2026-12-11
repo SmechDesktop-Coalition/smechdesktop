@@ -45,7 +45,7 @@ dep "$G" | grep -q 'smechdesktop-branded' && bad "generic depends on branded" ||
 S=$(ls "$dir"/smechdesktop-settings_*.deb 2>/dev/null | head -1)
 if [ -n "$S" ]; then
     ok "built: $(basename "$S")"
-    for f in usr/bin/smechdesktop-settings usr/share/applications/smechdesktop-settings.desktop; do
+    for f in usr/bin/smechdesktop-settings usr/share/applications/smechdesktop-settings.desktop usr/share/icons/hicolor/scalable/apps/smechdesktop-settings.svg; do
         list "$S" | grep -q "$f\$" && ok "settings ships /$f" || bad "settings is missing /$f"
     done
     dpkg-deb -f "$G" Recommends | grep -q 'smechdesktop-settings' && ok "generic recommends the settings app" || bad "generic does not recommend smechdesktop-settings"

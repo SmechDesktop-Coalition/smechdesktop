@@ -3,6 +3,7 @@
 #include "Backend.h"
 #include "ConfigFile.h"
 #include "SystemInfo.h"
+#include "Catalog.h"
 
 #include <QFile>
 #include <QSignalSpy>
@@ -23,9 +24,34 @@ static void spit(const QString &path, const QString &text)
     f.write(text.toUtf8());
 }
 
+// A fixture "system" with keyboard layouts, themes and applications, and a clean user config.
+struct World
+{
+    QTemporaryDir root, cfg, pkg;
+    World()
+    {
+        qputenv("XDG_CONFIG_HOME", cfg.path().toUtf8());
+        qputenv("XDG_CONFIG_DIRS", pkg.path().toUtf8());
+        qputenv("XDG_DATA_HOME", "/nonexistent");
+        spit(root.filePath("usr/share/X11/xkb/rules/evdev.lst"),
+             "! model\n  pc105  Generic 105\n\n! layout\n  us   English (US)\n  de   German\n  ro   Romanian\n  fr   French\n  es   Spanish\n  custom   A user-defined custom Layout\n\n! variant\n  nodeadkeys  de: German (no dead keys)\n");
+        spit(root.filePath("usr/share/icons/breeze_cursors/cursors/left_ptr"), "x");
+        spit(root.filePath("usr/share/icons/breeze_cursors/index.theme"), "[Icon Theme]\nName=Breeze\n");
+        spit(root.filePath("usr/share/icons/breeze/index.theme"), "[Icon Theme]\nName=Breeze Icons\nDirectories=actions/32\n");
+        spit(root.filePath("usr/share/applications/firefox.desktop"),
+             "[Desktop Entry]\nType=Application\nName=Firefox\nExec=firefox %u\nMimeType=text/html;x-scheme-handler/http;x-scheme-handler/https;\n");
+        spit(root.filePath("usr/share/applications/dolphin.desktop"), "[Desktop Entry]\nType=Application\nName=Dolphin\nExec=dolphin %u\nMimeType=inode/directory;\n");
+        spit(root.filePath("usr/share/applications/konsole.desktop"),
+             "[Desktop Entry]\nType=Application\nName=Konsole\nExec=konsole\nCategories=System;TerminalEmulator;\n");
+        spit(root.filePath("usr/share/applications/hidden.desktop"), "[Desktop Entry]\nType=Application\nName=Hidden App\nExec=x\nNoDisplay=true\nMimeType=text/html;\n");
+    }
+};
+
 class SettingsTest : public QObject
 {
     Q_OBJECT
+
+    QTemporaryDir m_root; // an empty stand-in for the system: no packaged files, no themes, no apps
 
 private slots:
     void initTestCase()
@@ -194,11 +220,177 @@ private slots:
         QCOMPARE(SystemInfo::humanDuration(86400 + 3600), QString("1 day, 1 hour"));
     }
 
+    // ---------------- every other setting ----------------
+
+    void keyboardLayoutsAreValidatedAndWrittenTogetherWithTheirVariants()
+    {
+        World w;
+        Backend b(w.root.path());
+        QVERIFY(!b.stage("kbd", "Layout", "LayoutList", "us,xx").isEmpty());      // unknown code
+        QVERIFY(!b.stage("kbd", "Layout", "LayoutList", "us,us").isEmpty());      // repeated
+        QVERIFY(!b.stage("kbd", "Layout", "LayoutList", "us,de,ro,fr,es").isEmpty()); // more than four
+        QVERIFY(!b.stage("kbd", "Layout", "LayoutList", "").isEmpty());
+        QCOMPARE(b.pendingCount(), 0);
+        QVERIFY(b.stage("kbd", "Layout", "LayoutList", "us,de,ro").isEmpty());
+        QCOMPARE(b.pendingCount(), 1); // one logical change, however many lines it writes
+        QVERIFY(b.stage("kbd", "Layout", "Options", "grp:alt_shift_toggle").isEmpty());
+        QVERIFY(!b.stage("kbd", "Layout", "Options", "grp:evil").isEmpty());
+        QVERIFY(b.apply().isEmpty());
+        const QString text = slurp(w.cfg.filePath("kxkbrc"));
+        QVERIFY2(text.contains("[Layout]"), qPrintable(text));
+        QVERIFY2(text.contains("Use=true"), qPrintable(text));
+        QVERIFY2(text.contains("LayoutList=us,de,ro"), qPrintable(text));
+        QVERIFY2(text.contains("VariantList=,,\n"), qPrintable(text)); // one empty slot per layout
+        QVERIFY2(text.contains("Options=grp:alt_shift_toggle"), qPrintable(text));
+        QVERIFY2(text.contains("ResetOldOptions=true"), qPrintable(text));
+    }
+
+    void cursorAndIconThemesMustBeInstalled()
+    {
+        World w;
+        Backend b(w.root.path());
+        QVERIFY(b.stage("input", "Mouse", "cursorTheme", "breeze_cursors").isEmpty());
+        QVERIFY(!b.stage("input", "Mouse", "cursorTheme", "no_such_theme").isEmpty());
+        QVERIFY(!b.stage("input", "Mouse", "cursorTheme", "breeze").isEmpty()); // an icon theme without cursors
+        QVERIFY(b.stage("input", "Mouse", "cursorSize", "48").isEmpty());
+        QVERIFY(!b.stage("input", "Mouse", "cursorSize", "8").isEmpty());
+        QVERIFY(!b.stage("input", "Mouse", "cursorSize", "999").isEmpty());
+        QVERIFY(b.stage("globals", "Icons", "Theme", "breeze").isEmpty());
+        QVERIFY(!b.stage("globals", "Icons", "Theme", "breeze_cursors").isEmpty()); // a cursor-only theme is not an icon theme
+        QVERIFY(b.apply().isEmpty());
+        const QString input = slurp(w.cfg.filePath("kcminputrc"));
+        QVERIFY2(input.contains("cursorTheme=breeze_cursors") && input.contains("cursorSize=48"), qPrintable(input));
+        QVERIFY2(slurp(w.cfg.filePath("kdeglobals")).contains("Theme=breeze"), "icon theme written");
+    }
+
+    void fontsAndFormatsAreChecked()
+    {
+        World w;
+        Backend b(w.root.path());
+        QVERIFY(b.stage("globals", "General", "font", "Noto Sans,11,-1,5,400,0,0,0,0,0,0,0,0,0,0,1").isEmpty());
+        QVERIFY(b.stage("globals", "General", "fixed", "Hack,10").isEmpty());
+        QVERIFY(!b.stage("globals", "General", "font", "no size here").isEmpty());
+        QVERIFY(!b.stage("globals", "General", "font", "Noto Sans,huge").isEmpty());
+        QVERIFY(b.stage("globals", "Formats", "LANG", "de_DE.UTF-8").isEmpty());
+        QVERIFY(!b.stage("globals", "Formats", "LANG", "not a locale").isEmpty());
+        QVERIFY(!b.stage("globals", "General", "ColorScheme", "Evil").isEmpty()); // not a managed key
+        QVERIFY(b.apply().isEmpty());
+        const QString text = slurp(w.cfg.filePath("kdeglobals"));
+        QVERIFY2(text.contains("font=Noto Sans,11,-1,5,400,0,0,0,0,0,0,0,0,0,0,1") && text.contains("fixed=Hack,10") && text.contains("LANG=de_DE.UTF-8"), qPrintable(text));
+    }
+
+    void defaultAppsMustBeAbleToOpenTheType()
+    {
+        World w;
+        Backend b(w.root.path());
+        QVERIFY(b.stage("mime", "Default Applications", "x-scheme-handler/http", "firefox.desktop").isEmpty());
+        QVERIFY(b.stage("mime", "Default Applications", "text/html", "firefox.desktop").isEmpty());
+        QVERIFY(!b.stage("mime", "Default Applications", "inode/directory", "firefox.desktop").isEmpty()); // cannot open folders
+        QVERIFY(!b.stage("mime", "Default Applications", "text/html", "hidden.desktop").isEmpty());         // NoDisplay entries are not offered
+        QVERIFY(!b.stage("mime", "Default Applications", "x-scheme-handler/http", "../../evil.desktop").isEmpty());
+        QVERIFY(!b.stage("mime", "Default Applications", "application/x-evil", "firefox.desktop").isEmpty());
+        QVERIFY(b.stage("globals", "General", "TerminalService", "konsole.desktop").isEmpty());
+        QVERIFY(!b.stage("globals", "General", "TerminalService", "firefox.desktop").isEmpty()); // not a terminal
+        QVERIFY(b.apply().isEmpty());
+        const QString mime = slurp(w.cfg.filePath("mimeapps.list"));
+        QVERIFY2(mime.contains("[Default Applications]") && mime.contains("text/html=firefox.desktop"), qPrintable(mime));
+        QVERIFY2(slurp(w.cfg.filePath("kdeglobals")).contains("TerminalApplication=konsole"), "the terminal's command is written with its service");
+        // the choice can be taken back
+        QVERIFY(b.stageReset("mime", "Default Applications", "text/html").isEmpty());
+        QVERIFY(b.apply().isEmpty());
+        QVERIFY(!slurp(w.cfg.filePath("mimeapps.list")).contains("text/html="));
+    }
+
+    void startupEntriesCanBeSwitchedOffAndOn()
+    {
+        World w;
+        spit(w.pkg.filePath("autostart/foo.desktop"), "[Desktop Entry]\nType=Application\nName=Foo\nExec=foo\nOnlyShowIn=SmechDesktop;\n");
+        spit(w.pkg.filePath("autostart/kde-only.desktop"), "[Desktop Entry]\nType=Application\nName=KDE only\nExec=k\nOnlyShowIn=KDE;\n");
+        Backend b(w.root.path());
+        Catalog c(w.root.path());
+        QVariantList list = c.autostart();
+        QCOMPARE(list.size(), 1); // the KDE-only entry does not apply to SmechDesktop
+        QCOMPARE(list.first().toMap().value("id").toString(), QString("foo.desktop"));
+        QVERIFY(list.first().toMap().value("enabled").toBool());
+
+        QVERIFY(!b.stage("autostart:../evil.desktop", "Desktop Entry", "Hidden", "true").isEmpty());
+        QVERIFY(!b.stage("autostart:kde-only.desktop", "Desktop Entry", "Hidden", "true").isEmpty()); // not listed
+        QVERIFY(b.stage("autostart:foo.desktop", "Desktop Entry", "Hidden", "true").isEmpty());
+        QVERIFY(b.apply().isEmpty());
+        QCOMPARE(slurp(w.cfg.filePath("autostart/foo.desktop")), QString("[Desktop Entry]\nHidden=true\n"));
+        QVERIFY(!c.autostart().first().toMap().value("enabled").toBool());
+        QCOMPARE(slurp(w.pkg.filePath("autostart/foo.desktop")).contains("Hidden"), false); // the packaged file is untouched
+
+        QVERIFY(b.stage("autostart:foo.desktop", "Desktop Entry", "Hidden", "false").isEmpty());
+        QVERIFY(b.apply().isEmpty());
+        QVERIFY2(!QFileInfo::exists(w.cfg.filePath("autostart/foo.desktop")), "enabling removes the override that only hid the entry");
+        QVERIFY(c.autostart().first().toMap().value("enabled").toBool());
+    }
+
+    void theLockTimeoutIsOneChangeThatWritesAWholeStartupEntry()
+    {
+        World w;
+        spit(w.pkg.filePath("autostart/smechdesktop-idle.desktop"),
+             "[Desktop Entry]\nType=Application\nName=Idle\nExec=swayidle -w timeout 600 \"loginctl lock-session\" before-sleep \"loginctl lock-session\"\nOnlyShowIn=SmechDesktop;\n");
+        Backend b(w.root.path());
+        QCOMPARE(b.read("lock", "", "idle_minutes", "?"), QString("10"));
+        QVERIFY(!b.stage("lock", "", "idle_minutes", "-1").isEmpty());
+        QVERIFY(!b.stage("lock", "", "idle_minutes", "9999").isEmpty());
+        QVERIFY(b.stage("lock", "", "idle_minutes", "15").isEmpty());
+        QCOMPARE(b.pendingCount(), 1);
+        QVERIFY(b.apply().isEmpty());
+        const QString text = slurp(w.cfg.filePath("autostart/smechdesktop-idle.desktop"));
+        QVERIFY2(text.contains("timeout 900 ") && text.contains("Type=Application") && text.contains("Hidden=false"), qPrintable(text));
+        QCOMPARE(b.read("lock", "", "idle_minutes", "?"), QString("15"));
+        QVERIFY(b.stage("lock", "", "idle_minutes", "0").isEmpty()); // never
+        QVERIFY(b.apply().isEmpty());
+        QVERIFY(slurp(w.cfg.filePath("autostart/smechdesktop-idle.desktop")).contains("Hidden=true"));
+        QCOMPARE(b.read("lock", "", "idle_minutes", "?"), QString("0"));
+        QVERIFY(b.stageReset("lock", "", "idle_minutes").isEmpty()); // back to the packaged entry
+        QVERIFY(b.apply().isEmpty());
+        QVERIFY(!QFileInfo::exists(w.cfg.filePath("autostart/smechdesktop-idle.desktop")));
+        QCOMPARE(b.read("lock", "", "idle_minutes", "?"), QString("10"));
+    }
+
+    void makoStartsFromACopyOfThePackagedConfig()
+    {
+        World w;
+        const QString packaged = "# styling that must survive\nbackground-color=#1e2126ee\nanchor=top-right\ndefault-timeout=6000\n";
+        spit(w.pkg.filePath("mako/config"), packaged);
+        Backend b(w.root.path());
+        QCOMPARE(b.read("mako", "", "default-timeout"), QString("6000"));
+        QVERIFY(b.stage("mako", "", "default-timeout", "3000").isEmpty());
+        QVERIFY(b.stage("mako", "", "anchor", "bottom-right").isEmpty());
+        QVERIFY(!b.stage("mako", "", "anchor", "nowhere").isEmpty());
+        QVERIFY(!b.stage("mako", "", "default-timeout", "9999999").isEmpty());
+        QVERIFY(b.apply().isEmpty());
+        const QString text = slurp(w.cfg.filePath("mako/config"));
+        QVERIFY2(text.contains("background-color=#1e2126ee") && text.contains("# styling that must survive"), qPrintable(text)); // not lost
+        QVERIFY2(text.contains("default-timeout=3000") && text.contains("anchor=bottom-right"), qPrintable(text));
+        QCOMPARE(slurp(w.pkg.filePath("mako/config")), packaged); // the packaged file is untouched
+    }
+
+    void catalogListsAreSortedFilteredAndHonest()
+    {
+        World w;
+        Catalog c(w.root.path());
+        const QStringList layouts = Catalog::values(c.layouts());
+        QVERIFY(layouts.contains("us") && layouts.contains("ro"));
+        QVERIFY(!layouts.contains("nodeadkeys")); // a variant, not a layout
+        QVERIFY(!layouts.contains("custom"));     // the placeholder entry
+        QCOMPARE(Catalog::values(c.cursorThemes()), QStringList{"breeze_cursors"});
+        QCOMPARE(Catalog::values(c.iconThemes()), QStringList{"breeze"});
+        QCOMPARE(Catalog::values(c.apps("text/html")), QStringList{"firefox.desktop"}); // NoDisplay is hidden
+        QCOMPARE(Catalog::values(c.terminals()), QStringList{"konsole.desktop"});
+        QCOMPARE(c.desktopExec("firefox.desktop"), QString("firefox"));
+        QVERIFY(c.locales().isEmpty()); // only the real system is asked
+    }
+
     // ---------------- Backend ----------------
 
     void validationAcceptsGoodAndRejectsBadValues()
     {
-        Backend b;
+        Backend b(m_root.path());
         QVERIFY(b.validate("brand", "Branding", "AccentColor", "#e8923a").isEmpty());
         QVERIFY(!b.validate("brand", "Branding", "AccentColor", "e8923a").isEmpty());
         QVERIFY(!b.validate("brand", "Branding", "AccentColor", "#e8923").isEmpty());
@@ -218,7 +410,7 @@ private slots:
 
     void onlyKnownSettingsCanBeWritten()
     {
-        Backend b;
+        Backend b(m_root.path());
         QVERIFY(!b.validate("kwin", "Windows", "SomethingElse", "x").isEmpty());
         QVERIFY(!b.validate("passwd", "", "root", "x").isEmpty());
         QVERIFY(!b.validate("bar", "Evil", "labels", "true").isEmpty());
@@ -232,10 +424,11 @@ private slots:
         QTemporaryDir cfg;
         qputenv("XDG_CONFIG_HOME", cfg.path().toUtf8());
         qputenv("XDG_CONFIG_DIRS", "/nonexistent");
+        qputenv("XDG_DATA_HOME", "/nonexistent");
         const QString bar = cfg.filePath("smechbar/smechbar.conf");
         spit(bar, "# kept\nexperimental=1\nlabels=false\n");
 
-        Backend b;
+        Backend b(m_root.path());
         QSignalSpy pending(&b, &Backend::pendingChanged);
         QSignalSpy reloaded(&b, &Backend::reloaded);
         QVERIFY(b.stage("bar", "", "labels", "true").isEmpty());
@@ -254,8 +447,9 @@ private slots:
         QTemporaryDir cfg;
         qputenv("XDG_CONFIG_HOME", cfg.path().toUtf8());
         qputenv("XDG_CONFIG_DIRS", "/nonexistent");
+        qputenv("XDG_DATA_HOME", "/nonexistent");
         spit(cfg.filePath("smechbar/smechbar.conf"), "labels=true\n");
-        Backend b;
+        Backend b(m_root.path());
         QVERIFY(b.stage("bar", "", "labels", "false").isEmpty());
         QCOMPARE(b.pendingCount(), 1);
         QVERIFY(b.stage("bar", "", "labels", "true").isEmpty()); // back to what is in effect
@@ -267,7 +461,8 @@ private slots:
         QTemporaryDir cfg;
         qputenv("XDG_CONFIG_HOME", cfg.path().toUtf8());
         qputenv("XDG_CONFIG_DIRS", "/nonexistent");
-        Backend b;
+        qputenv("XDG_DATA_HOME", "/nonexistent");
+        Backend b(m_root.path());
         QVERIFY(b.stage("kwin", "Desktops", "Number", "8").isEmpty());
         b.discard();
         QCOMPARE(b.pendingCount(), 0);
@@ -279,8 +474,9 @@ private slots:
         QTemporaryDir cfg, pkg;
         qputenv("XDG_CONFIG_HOME", cfg.path().toUtf8());
         qputenv("XDG_CONFIG_DIRS", pkg.path().toUtf8());
+        qputenv("XDG_DATA_HOME", "/nonexistent");
         spit(pkg.filePath("smechdesktop-branding.conf"), "[Branding]\nAccentColor=#e8923a\nBackgroundColor=#1e2a3a\n");
-        Backend b;
+        Backend b(m_root.path());
         QCOMPARE(b.read("brand", "Branding", "AccentColor"), QString("#e8923a"));
         QVERIFY(b.stage("brand", "Branding", "AccentColor", "#112233").isEmpty());
         QVERIFY(b.apply().isEmpty());

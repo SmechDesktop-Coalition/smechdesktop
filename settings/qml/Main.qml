@@ -24,8 +24,12 @@ QQC2.ApplicationWindow {
 
     readonly property var sections: [
         { name: qsTr("Taskbar"), icon: "view-list-icons", hint: qsTr("Pinned apps and behavior") },
-        { name: qsTr("Appearance"), icon: "preferences-desktop-color", hint: qsTr("Colors and wallpaper") },
+        { name: qsTr("Appearance"), icon: "preferences-desktop-color", hint: qsTr("Colors, icons, wallpaper") },
         { name: qsTr("Windows"), icon: "preferences-system-windows", hint: qsTr("Buttons, borders, desktops") },
+        { name: qsTr("Fonts"), icon: "preferences-desktop-font", hint: qsTr("Text in apps") },
+        { name: qsTr("Input"), icon: "input-keyboard", hint: qsTr("Keyboard and cursor") },
+        { name: qsTr("Applications"), icon: "preferences-desktop-default-applications", hint: qsTr("Defaults and startup") },
+        { name: qsTr("Session"), icon: "system-lock-screen", hint: qsTr("Lock, notifications, region") },
         { name: qsTr("System"), icon: "computer", hint: qsTr("Hardware and software") }
     ]
 
@@ -44,15 +48,23 @@ QQC2.ApplicationWindow {
                 anchors.margins: 16
                 spacing: 4
 
-                ColumnLayout {
+                RowLayout {
                     Layout.fillWidth: true
                     Layout.topMargin: 12
                     Layout.bottomMargin: 22
                     Layout.leftMargin: 8
+                    spacing: 10
+                    Image {
+                        source: "smechdesktop-settings.svg"
+                        sourceSize: Qt.size(68, 68)
+                        Layout.preferredWidth: 34
+                        Layout.preferredHeight: 34
+                    }
+                    ColumnLayout {
                     spacing: 0
                     QQC2.Label {
                         text: qsTr("SmechDesktop")
-                        font.pixelSize: 20
+                        font.pixelSize: 18
                         font.weight: Font.DemiBold
                         color: Kirigami.Theme.textColor
                     }
@@ -60,6 +72,7 @@ QQC2.ApplicationWindow {
                         text: qsTr("Settings")
                         font.pixelSize: 13
                         color: Kirigami.Theme.highlightColor
+                    }
                     }
                 }
 
@@ -72,7 +85,7 @@ QQC2.ApplicationWindow {
                         readonly property bool selected: win.current === index
 
                         Layout.fillWidth: true
-                        Layout.preferredHeight: 52
+                        Layout.preferredHeight: 44
                         radius: 10
                         color: selected ? Qt.alpha(Kirigami.Theme.highlightColor, 0.16)
                                         : (hover.hovered ? Qt.alpha(Kirigami.Theme.textColor, 0.06) : "transparent")
@@ -149,6 +162,10 @@ QQC2.ApplicationWindow {
                 TaskbarPage {}
                 AppearancePage {}
                 WindowsPage {}
+                FontsPage {}
+                InputPage {}
+                ApplicationsPage {}
+                SessionPage {}
                 SystemPage {}
             }
 

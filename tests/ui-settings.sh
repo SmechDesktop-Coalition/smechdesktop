@@ -54,16 +54,32 @@ echo "windows page:"
 dbus-monitor --session "interface='org.kde.KWin',member='reconfigure'" > "$OUT/dbus.log" 2>&1 &
 MON=$!
 sleep 1
-say "abs 397 338" 1; say "click" 2                        # sidebar: Windows
+say "abs 400 312" 1; say "click" 2                        # sidebar: Windows
 say "abs 1246 481" 1; say "click" 1                       # virtual desktops: 4 -> 5
 say "abs 1231 537" 1; say "click" 2                       # blur: off
 say "abs 1112 735" 1; say "click" 4                       # Apply
 rig_shot "$OUT/windows-applied.png"
-kill "$MON" 2>/dev/null
 check "the desktop count is 5" grep -qx 'Number=5' "$CFG/kwinrc"
 check "blur is switched off" grep -qx 'blurEnabled=false' "$CFG/kwinrc"
 check "an unmanaged key in kwinrc survives" grep -qx 'KeepMe=yes' "$CFG/kwinrc"
 check "KWin was asked to reload exactly once" test "$(grep -c 'member=reconfigure' "$OUT/dbus.log")" = 1
+
+echo "input page:"
+say "abs 400 415" 1; say "click" 2                        # sidebar: Input
+say "abs 1246 511" 1; say "click" 1                       # cursor size: 24 -> 32
+say "abs 1112 735" 1; say "click" 4                       # Apply
+rig_shot "$OUT/input-applied.png"
+check "the cursor size is 32" grep -qx 'cursorSize=32' "$CFG/kcminputrc"
+check "KWin was asked to reload a second time" test "$(grep -c 'member=reconfigure' "$OUT/dbus.log")" = 2
+
+echo "session page:"
+say "abs 400 505" 1; say "click" 2                        # sidebar: Session
+say "abs 1246 276" 1; say "click" 1                       # lock after: 10 -> 11 minutes
+say "abs 1112 735" 1; say "click" 4                       # Apply
+rig_shot "$OUT/session-applied.png"
+check "the lock timeout is written as a startup entry" grep -q 'timeout 660 ' "$CFG/autostart/smechdesktop-idle.desktop"
+check "the startup entry is complete (type, name and command)" test "$(grep -cE '^(Type|Name|Exec)=' "$CFG/autostart/smechdesktop-idle.desktop")" = 3
+kill "$MON" 2>/dev/null
 check "no temporary files are left" test -z "$(find "$CFG" -name '*.tmp*' -o -name '*.new')"
 
 pkill -f /usr/bin/smechdesktop-settings 2>/dev/null; pkill -x vptr 2>/dev/null

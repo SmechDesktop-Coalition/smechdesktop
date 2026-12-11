@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // SPDX-FileCopyrightText: 2026 Smech <andreiionutstefan.smech@gmail.com>, <smech@smech.xyz>
 #include "Backend.h"
+#include "Catalog.h"
 #include "SystemInfo.h"
 
 #include <QCommandLineParser>
@@ -34,6 +35,7 @@ int main(int argc, char *argv[])
     QGuiApplication::setApplicationName(QStringLiteral("smechdesktop-settings"));
     QGuiApplication::setApplicationDisplayName(QStringLiteral("SmechDesktop Settings"));
     QGuiApplication::setDesktopFileName(QStringLiteral("smechdesktop-settings"));
+    QGuiApplication::setWindowIcon(QIcon(QStringLiteral(":/qt/qml/SmechDesktop/Settings/qml/smechdesktop-settings.svg")));
 
     QCommandLineParser parser;
     parser.setApplicationDescription(QStringLiteral("Settings for SmechBar and the SmechDesktop session"));
@@ -43,7 +45,7 @@ int main(int argc, char *argv[])
     QCommandLineOption shot(QStringLiteral("screenshot"), QStringLiteral("Save a picture of the window to FILE and exit (for the documentation)."),
                             QStringLiteral("FILE"));
     parser.addOption(shot);
-    QCommandLineOption shotPage(QStringLiteral("page"), QStringLiteral("The page for --screenshot: 0 taskbar, 1 appearance, 2 windows, 3 system."),
+    QCommandLineOption shotPage(QStringLiteral("page"), QStringLiteral("The page for --screenshot: 0 taskbar, 1 appearance, 2 windows, 3 fonts, 4 input, 5 applications, 6 session, 7 system."),
                                 QStringLiteral("N"), QStringLiteral("0"));
     parser.addOption(shotPage);
     QCommandLineOption withPending(QStringLiteral("with-pending"), QStringLiteral("For --screenshot: stage one change so the Apply bar shows."));
@@ -57,9 +59,11 @@ int main(int argc, char *argv[])
 
     Backend backend;
     SystemInfo systemInfo;
+    Catalog catalog;
     QQmlApplicationEngine engine;
     engine.rootContext()->setContextProperty(QStringLiteral("backend"), &backend);
     engine.rootContext()->setContextProperty(QStringLiteral("systemInfo"), &systemInfo);
+    engine.rootContext()->setContextProperty(QStringLiteral("catalog"), &catalog);
     QObject::connect(
         &engine, &QQmlApplicationEngine::objectCreationFailed, &app, [] { QCoreApplication::exit(1); }, Qt::QueuedConnection);
     engine.loadFromModule("SmechDesktop.Settings", "Main");

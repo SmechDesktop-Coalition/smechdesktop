@@ -131,6 +131,20 @@ QQC2.ScrollView {
             }
 
             Card {
+                title: qsTr("Icons")
+                SettingCombo {
+                    file: "globals"
+                    section: "Icons"
+                    key: "Theme"
+                    label: qsTr("Icon theme")
+                    description: qsTr("Apps you open later use it.")
+                    fallback: "breeze"
+                    values: catalog.iconThemes().map(t => t.value)
+                    names: catalog.iconThemes().map(t => t.name)
+                }
+            }
+
+            Card {
                 title: qsTr("Wallpaper")
                 SettingText {
                     file: "brand"

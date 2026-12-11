@@ -5,8 +5,13 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 # SmechDesktop Settings (design)
 
-Status: **design only, nothing is built yet.** This replaces porting Winbar's own settings menu (2026-12-11): that menu
-configures Winbar's X11 bar, which SmechBar does not use. SmechDesktop gets a new settings app instead.
+Status: **built** (settings/ in this repository, package smechdesktop-settings). This replaced porting Winbar's own settings menu
+(2026-12-11): that menu configures Winbar's X11 bar, which SmechBar does not use. The app has eight pages: Taskbar, Appearance,
+Windows, Fonts, Input, Applications, Session and System. The table below was the first plan; the pages added since are
+keyboard layouts (kxkbrc), cursor (kcminputrc), fonts, icon theme and formats (kdeglobals), default applications
+(mimeapps.list), startup entries (an override file with Hidden=true), the idle lock (the startup entry that carries its
+timeout), and the notification time and position (mako, started from a copy of the packaged config). Values are checked
+against what is installed (layouts, themes, applications), and nothing outside the list of settings can be written.
 
 ## What it is
 

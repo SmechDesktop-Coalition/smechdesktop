@@ -8,17 +8,30 @@ smechdesktop-settings \- settings for SmechBar and the SmechDesktop session
 .RB [ \-\-help ]
 .SH DESCRIPTION
 .B smechdesktop-settings
-is a small Qt 6 and Kirigami application with four pages:
+is a small Qt 6 and Kirigami application with eight pages:
 .TP
 .B Taskbar
 Pinned apps, text labels on task buttons, the first day of the week in the calendar, and the command run when the
 network icon is clicked.
 .TP
 .B Appearance
-The background, surface, accent and text colors of the bar and the menus, and the wallpaper.
+The background, surface, accent and text colors of the bar and the menus, the icon theme, and the wallpaper.
 .TP
 .B Windows
 The title-bar buttons, the window border, the focus policy, the number of virtual desktops, and blur.
+.TP
+.B Fonts
+The general, menu, toolbar, small and fixed-width fonts.
+.TP
+.B Input
+Keyboard layouts (up to four) and the shortcut that switches them, the cursor theme and the cursor size.
+.TP
+.B Applications
+The default application for the web, folders, email, text, PDF, images, video and music, the default terminal,
+and which applications start at login.
+.TP
+.B Session
+The idle time before the screen locks, how long and where notifications show, and the formats for numbers and dates.
 .TP
 .B System
 Read-only facts about the machine and the session: operating system, kernel, processor, memory, graphics driver, disk,
@@ -58,6 +71,24 @@ Colors and wallpaper, in the section [Branding].
 .TP
 .I ~/.config/kwinrc
 Window settings.
+.TP
+.I ~/.config/kxkbrc
+Keyboard layouts.
+.TP
+.I ~/.config/kcminputrc
+Cursor theme and size.
+.TP
+.I ~/.config/kdeglobals
+Fonts, icon theme, formats and the terminal.
+.TP
+.I ~/.config/mimeapps.list
+Default applications.
+.TP
+.I ~/.config/mako/config
+Notifications. Started from a copy of the packaged file, because mako reads only one file.
+.TP
+.I ~/.config/autostart
+Startup entries: an entry is switched off with a small file that only hides it, and on again by removing that file.
 .SH SEE ALSO
 .BR smechbar (1),
 .BR smechdesktop-session (1)

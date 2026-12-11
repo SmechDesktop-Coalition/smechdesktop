@@ -2,17 +2,28 @@
 // SPDX-FileCopyrightText: 2026 Smech <andreiionutstefan.smech@gmail.com>, <smech@smech.xyz>
 #pragma once
 
+#include "Catalog.h"
+
+#include <QList>
 #include <QMap>
 #include <QObject>
 #include <QString>
 #include <QStringList>
 
 // The settings logic behind the QML pages.  A setting is addressed by (file, section, key):
-//   file "bar"    ~/.config/smechbar/smechbar.conf            (no sections)
-//   file "brand"  ~/.config/smechdesktop-branding.conf        (section "Branding")
-//   file "kwin"   ~/.config/kwinrc
-// Only the settings listed in validate() can be staged; nothing else can be written.  Values are read from the user's
-// file first, then from the packaged defaults.
+//   bar      ~/.config/smechbar/smechbar.conf            (no sections)
+//   brand    ~/.config/smechdesktop-branding.conf        [Branding]
+//   kwin     ~/.config/kwinrc
+//   kbd      ~/.config/kxkbrc                            [Layout]
+//   input    ~/.config/kcminputrc                        [Mouse]
+//   globals  ~/.config/kdeglobals                        [General] [Icons] [Formats]
+//   mime     ~/.config/mimeapps.list                     [Default Applications]
+//   mako     ~/.config/mako/config                       (no sections)
+//   autostart:NAME.desktop  ~/.config/autostart/NAME.desktop   [Desktop Entry] Hidden
+//   lock     virtual: idle_minutes, stored as the startup entry smechdesktop-idle.desktop
+// Only the settings listed in knownSetting() can be staged; nothing else can be written.  Values are read from the user's
+// file first, then from the packaged files.  A change that needs several file edits (a layout list also needs its
+// variants) is staged as one logical change.
 class Backend : public QObject
 {
     Q_OBJECT
@@ -20,49 +31,50 @@ class Backend : public QObject
     Q_PROPERTY(QString note READ note NOTIFY noteChanged)
 
 public:
-    explicit Backend(QObject *parent = nullptr);
+    // root: where the system's files are (the tests use a fixture tree); "/" for the real system.
+    explicit Backend(const QString &root = QStringLiteral("/"), QObject *parent = nullptr);
 
     int pendingCount() const { return m_pending.size(); }
     QString note() const { return m_note; }
 
-    // Read the current value: user file, then the packaged files, then the default.
     Q_INVOKABLE QString read(const QString &file, const QString &section, const QString &key, const QString &fallback = QString()) const;
-
-    // Empty string when the value is acceptable, otherwise a short message for the user.
     Q_INVOKABLE QString validate(const QString &file, const QString &section, const QString &key, const QString &value) const;
-
-    // Stage a change (nothing is written yet).  Returns the validation message, empty when staged.
     Q_INVOKABLE QString stage(const QString &file, const QString &section, const QString &key, const QString &value);
-    // Stage the removal of the key from the user's file, so the packaged default applies again.
     Q_INVOKABLE QString stageReset(const QString &file, const QString &section, const QString &key);
-
-    // Write every staged change.  Returns an error message, empty on success.  Then restarts the bar or reloads KWin
-    // if the changed files need it.
     Q_INVOKABLE QString apply();
     Q_INVOKABLE void discard();
 
-    // Where each file lives (the user's file).
     QString userPath(const QString &file) const;
 
 signals:
     void pendingChanged();
     void noteChanged();
-    void reloaded(); // pages must read their values again
+    void reloaded();
 
 private:
     struct Change
     {
         QString file, section, key, value;
-        bool reset = false;
+        bool reset = false;      // remove the key
+        bool removeFile = false; // remove the user's file
+        bool enable = false;     // startup entry: re-enable (drop an override that only hides)
     };
     static QString idOf(const QString &file, const QString &section, const QString &key);
+    bool knownSetting(const QString &file, const QString &section, const QString &key) const;
+    QList<Change> expand(const QString &file, const QString &section, const QString &key, const QString &value) const;
     QStringList packagedDirs() const;
     QString packagedPath(const QString &file, const QString &dir) const;
+    QString readIdleMinutes(const QString &fallback) const;
+    static QString idleExec(int minutes);
     void setNote(const QString &text);
-    bool barIsRunning() const;
+    bool processRunning(const QString &name) const;
     void restartBar();
+    void restartIdle();
     void reloadKWin();
+    void reloadKeyboard();
 
-    QMap<QString, Change> m_pending;
+    QString m_root;
+    Catalog m_catalog;
+    QMap<QString, QList<Change>> m_pending;
     QString m_note;
 };
