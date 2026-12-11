@@ -11,9 +11,9 @@ qt_standard_project_setup(REQUIRES 6.5)
 include(GNUInstallDirs)
 
 # The logic (file editor, validation, apply) as a library, so the tests can use it without a window.
-add_library(settingscore STATIC src/ConfigFile.cpp src/Backend.cpp)
+add_library(settingscore STATIC src/ConfigFile.cpp src/Backend.cpp src/SystemInfo.cpp)
 target_include_directories(settingscore PUBLIC src)
-target_link_libraries(settingscore PUBLIC Qt6::Core Qt6::DBus)
+target_link_libraries(settingscore PUBLIC Qt6::Core Qt6::Gui Qt6::DBus)
 
 qt_add_executable(smechdesktop-settings src/main.cpp)
 qt_add_qml_module(smechdesktop-settings
@@ -32,6 +32,7 @@ qt_add_qml_module(smechdesktop-settings
         qml/TaskbarPage.qml
         qml/AppearancePage.qml
         qml/WindowsPage.qml
+        qml/SystemPage.qml
 )
 target_link_libraries(smechdesktop-settings PRIVATE settingscore Qt6::Gui Qt6::Qml Qt6::Quick Qt6::QuickControls2)
 

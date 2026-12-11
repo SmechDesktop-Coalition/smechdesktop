@@ -2,6 +2,7 @@
 // SPDX-FileCopyrightText: 2026 Smech <andreiionutstefan.smech@gmail.com>, <smech@smech.xyz>
 #include "Backend.h"
 #include "ConfigFile.h"
+#include "SystemInfo.h"
 
 #include <QFile>
 #include <QSignalSpy>
@@ -146,6 +147,51 @@ private slots:
         ConfigFile f(p);
         f.load();
         QCOMPARE(f.value("S", "k"), QString("v"));
+    }
+
+    // ---------------- SystemInfo ----------------
+
+    void systemInfoReadsAFixtureTree()
+    {
+        QTemporaryDir root;
+        spit(root.filePath("etc/os-release"), "NAME=\"Test OS\"\nPRETTY_NAME=\"Test OS 1.2 (fixture)\"\nID=test\n");
+        spit(root.filePath("proc/cpuinfo"), "processor\t: 0\nmodel name\t: Fixture CPU @ 3.00GHz\n\nprocessor\t: 1\nmodel name\t: Fixture CPU @ 3.00GHz\n");
+        spit(root.filePath("proc/meminfo"), "MemTotal:       16384000 kB\nMemFree:         1000000 kB\nMemAvailable:    8192000 kB\n");
+        spit(root.filePath("proc/uptime"), "190000.55 700000.10\n");
+        spit(root.filePath("sys/class/drm/card0/device/uevent"), "DRIVER=amdgpu\nPCI_ID=1002:73DF\n");
+        spit(root.filePath("sys/class/drm/card0-HDMI-A-1/device/uevent"), "DRIVER=should-be-ignored\n"); // a connector, not a card
+
+        SystemInfo info(root.path());
+        const QString text = info.asText();
+        QVERIFY2(text.contains("Operating system: Test OS 1.2 (fixture)"), qPrintable(text));
+        QVERIFY2(text.contains("Processor: Fixture CPU @ 3.00GHz (2 threads)"), qPrintable(text));
+        QVERIFY2(text.contains("Memory: 15.6 GiB, 7.8 GiB available"), qPrintable(text));
+        QVERIFY2(text.contains("Graphics driver: amdgpu"), qPrintable(text));
+        QVERIFY2(!text.contains("should-be-ignored"), qPrintable(text));
+        QVERIFY2(text.contains("Uptime: 2 days, 4 hours"), qPrintable(text));
+        // a fixture tree has no packages and no disk to ask: nothing is invented
+        QVERIFY2(text.contains("SmechBar: not installed"), qPrintable(text));
+        QVERIFY(!text.contains("Disk"));
+    }
+
+    void systemInfoSaysUnknownWhenFilesAreMissing()
+    {
+        QTemporaryDir empty;
+        SystemInfo info(empty.path());
+        const QString text = info.asText();
+        QVERIFY2(text.contains("Operating system: unknown"), qPrintable(text));
+        QVERIFY2(text.contains("Processor: unknown"), qPrintable(text));
+        QVERIFY2(text.contains("Memory: unknown"), qPrintable(text));
+        QVERIFY2(text.contains("Graphics driver: unknown"), qPrintable(text));
+    }
+
+    void humanReadableSizesAndDurations()
+    {
+        QCOMPARE(SystemInfo::humanBytes(512LL * 1024 * 1024), QString("512 MiB"));
+        QCOMPARE(SystemInfo::humanBytes(3LL * 1024 * 1024 * 1024), QString("3.0 GiB"));
+        QCOMPARE(SystemInfo::humanDuration(60), QString("1 minute"));
+        QCOMPARE(SystemInfo::humanDuration(3 * 3600 + 5 * 60), QString("3 hours, 5 minutes"));
+        QCOMPARE(SystemInfo::humanDuration(86400 + 3600), QString("1 day, 1 hour"));
     }
 
     // ---------------- Backend ----------------

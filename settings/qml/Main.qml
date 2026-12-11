@@ -25,7 +25,8 @@ QQC2.ApplicationWindow {
     readonly property var sections: [
         { name: qsTr("Taskbar"), icon: "view-list-icons", hint: qsTr("Pinned apps and behavior") },
         { name: qsTr("Appearance"), icon: "preferences-desktop-color", hint: qsTr("Colors and wallpaper") },
-        { name: qsTr("Windows"), icon: "preferences-system-windows", hint: qsTr("Buttons, borders, desktops") }
+        { name: qsTr("Windows"), icon: "preferences-system-windows", hint: qsTr("Buttons, borders, desktops") },
+        { name: qsTr("System"), icon: "computer", hint: qsTr("Hardware and software") }
     ]
 
     RowLayout {
@@ -148,6 +149,7 @@ QQC2.ApplicationWindow {
                 TaskbarPage {}
                 AppearancePage {}
                 WindowsPage {}
+                SystemPage {}
             }
 
             // Saved / restarted notice, top right

@@ -8,7 +8,7 @@ smechdesktop-settings \- settings for SmechBar and the SmechDesktop session
 .RB [ \-\-help ]
 .SH DESCRIPTION
 .B smechdesktop-settings
-is a small Qt 6 and Kirigami application with three pages:
+is a small Qt 6 and Kirigami application with four pages:
 .TP
 .B Taskbar
 Pinned apps, text labels on task buttons, the first day of the week in the calendar, and the command run when the
@@ -19,6 +19,10 @@ The background, surface, accent and text colors of the bar and the menus, and th
 .TP
 .B Windows
 The title-bar buttons, the window border, the focus policy, the number of virtual desktops, and blur.
+.TP
+.B System
+Read-only facts about the machine and the session: operating system, kernel, processor, memory, graphics driver, disk,
+screens, and the versions of SmechDesktop, KWin and SmechBar. A button copies them as text for a bug report.
 .PP
 A change is staged when you edit a field and written only when you press
 .BR Apply .

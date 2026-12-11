@@ -89,11 +89,12 @@ Depends:
 Recommends:
  qml6-module-org-kde-desktop,
 Description: Settings app for SmechDesktop and SmechBar
- A small Qt 6 and Kirigami application with three pages: Taskbar (pinned apps,
+ A small Qt 6 and Kirigami application with four pages: Taskbar (pinned apps,
  labels, week start, network command), Appearance (the bar and menu colors and
- the wallpaper) and Windows (title-bar buttons, border, focus, virtual desktops,
- blur). It edits only files in the user's own configuration directory, keeps
- every key it does not manage, and writes atomically. Changes are applied with
+ the wallpaper), Windows (title-bar buttons, border, focus, virtual desktops,
+ blur) and System (read-only facts about the machine and the session). It edits
+ only files in the user's own configuration directory, keeps every key it does
+ not manage, and writes atomically. Changes are applied with
  an Apply button, which restarts the bar or reloads KWin when needed.
  .
  It does not replace KDE's System Settings and never changes files that the
