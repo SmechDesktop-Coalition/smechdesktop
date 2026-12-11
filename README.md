@@ -3,9 +3,10 @@
 A small standalone Linux desktop that uses **KWin (`kwin_wayland`)** as compositor and window
 manager and does **not** run `plasmashell`. Packaged for **Debian and Ubuntu only**.
 
-Status: initial scaffolding. The session, portals, KWin defaults, autostart and verification work;
-there is **no taskbar yet** (see `winbar-wayland/PLAN.md`), so on its own the session is a bare
-KWin desktop with a wallpaper, notifications, a launcher key (Meta+Space) and window management.
+Status: early (0.x). The session, portals, KWin defaults, autostart and verification work, and the desktop runs on its
+own KWin build (`kwin-smechdesktop`). The taskbar is **SmechBar** (pinned apps, window lists, system tray, network,
+volume, battery and Bluetooth indicators, notification panel, clock). The start menu, search and settings are not
+ported yet (see `winbar-wayland/PLAN.md`); the launcher key (Meta+Space) opens `fuzzel` meanwhile.
 
 ## Layout
 
@@ -18,7 +19,7 @@ portals/               smechdesktop-portals.conf      xdg-desktop-portal backend
 config/xdg/            kwinrc, kglobalshortcutsrc, mako/, autostart/*.desktop   defaults (OnlyShowIn=SmechDesktop;)
 config/applications/   launcher and lock entries bound to shortcuts
 branding/              everything Smech-branded (mascot icons, branding.conf); installed only by smechdesktop-branded
-winbar-wayland/        PLAN.md, LICENSES.md, protocol probe, CMake skeleton, KWin permission .desktop
+winbar-wayland/        PLAN.md, LICENSES.md, protocol probe, KWin permission .desktop (the bar itself is SmechBar, its own repository)
 docs/                  COMPONENTS.md (what replaces plasmashell), PROTOCOLS.md (KWin facts)
 debian/                packaging for Debian and Ubuntu
 packaging/             notes on the packaging policy (Debian and Ubuntu only)
@@ -37,9 +38,11 @@ branding through `libexec/smechdesktop-brand`, so installing `smechdesktop-brand
 (see `branding/README.md`). Today the branding is the mascot (start-button icon) and the background color; wallpaper and
 further theming are added to `branding/` as the artwork exists.
 
-**KWin:** pinned to the 6.6 series of the distribution's `kwin-wayland` (Ubuntu 26.04 has 6.6.7). Debian forky has 6.7, so
-the packages do not install there yet. A SmechDesktop-owned build, `kwin-smechdesktop` (stock KWin kept separate from Plasma's
-KWin), is planned to remove that limit (see `docs/COMPONENTS.md`).
+**KWin:** `smechdesktop-generic` depends on `kwin-smechdesktop` (>= 6.6.7), a SmechDesktop-owned build of stock KWin 6.6 in the
+private prefix `/usr/lib/kwin-smechdesktop`, so it installs next to Plasma's own KWin without sharing a file with it. The session
+starts it when present and otherwise falls back to the system `kwin_wayland`. The packages are no longer pinned to the
+distribution's KWin series; whether `kwin-smechdesktop` builds on Debian forky has not been tested yet. KWin security fixes in
+this package are ours to ship (see `docs/COMPONENTS.md`). The taskbar is `smechbar`, a dependency of `smechdesktop-generic`.
 
 ## Identity
 
@@ -52,7 +55,7 @@ platform theme.
 
 ```sh
 make check            # static checks, nothing needs to be installed
-make check-runtime    # starts a headless KWin and checks the live protocols (needs kwin-wayland)
+make check-runtime    # starts a headless KWin and checks the live protocols (needs kwin-smechdesktop or kwin-wayland)
 bin/smechdesktop-session --dry-run     # print the environment and the kwin command
 bin/smechdesktop-session --virtual     # headless KWin, no GPU or seat needed
 bin/smechdesktop-session --nested      # KWin as a window inside another Wayland session

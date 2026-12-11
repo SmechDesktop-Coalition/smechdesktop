@@ -7,10 +7,11 @@ All names below exist as packages in Debian forky/sid and Ubuntu 26.04 ("resolut
 
 | Job | Provided by | Package | Notes |
 |---|---|---|---|
-| Compositor, window manager, decorations, desktop switching | `kwin_wayland` | `kwin-wayland` **(6.6 series only)** | Started through `kwin_wayland_wrapper`, as Plasma's own unit does. Pinned to the archive's 6.6 series (`>= 4:6.6.0~, << 4:6.7~`) so every install runs the same KWin. |
+| Compositor, window manager, decorations, desktop switching | `kwin_wayland` | `kwin-smechdesktop` (6.6.x, private prefix) | Started through `kwin_wayland_wrapper`, as Plasma's own unit does. Falls back to the system `kwin-wayland` when the private build is absent. |
 | Global shortcuts | `kglobalacceld` | `kglobalacceld` | D-Bus activated by KWin. Defaults in `config/xdg/kglobalshortcutsrc`. |
 | Wallpaper | `swaybg` on the layer-shell background layer | `swaybg` (Recommends) | KWin implements `zwlr_layer_shell_v1`. |
-| Taskbar, tray, start menu | Winbar port | `smechdesktop-winbar` (future) | See `winbar-wayland/PLAN.md`. Until then there is no panel. |
+| Taskbar, tray | SmechBar (Wayland front end of the Winbar fork) | `smechbar` | Pinned apps, window lists, system tray, network, volume, battery, Bluetooth, notification panel, clock. See `winbar-wayland/PLAN.md`. |
+| Start menu, search, settings | Winbar port | not ported yet | Winbar's own menus are still X11 only; the start button runs the launcher. |
 | Application launcher | `fuzzel` (or `krunner`/`wofi`) via `smechdesktop-launcher` | `fuzzel` (Recommends) | Bound to Meta+Space. |
 | Notifications | `mako` | `mako-notifier` (Recommends) | Any `org.freedesktop.Notifications` server works. |
 | Polkit agent | `polkit-kde-agent-1` | `polkit-kde-agent-1` | Its own autostart entry is `OnlyShowIn=KDE;`, so `smechdesktop-polkit-agent` starts it. |
@@ -19,7 +20,7 @@ All names below exist as packages in Debian forky/sid and Ubuntu 26.04 ("resolut
 | Portals | `xdg-desktop-portal-kde` (+ `-gtk`) | `xdg-desktop-portal-kde` | `portals/smechdesktop-portals.conf`. |
 | Qt look and feel | `plasma-integration`, Breeze | `plasma-integration`, `breeze` | Selected with `QT_QPA_PLATFORMTHEME=kde`, because `XDG_CURRENT_DESKTOP` is `SmechDesktop`, not `KDE`. |
 | Autostart | `dex`, else the built-in runner in `smechdesktop-autostart` | `dex` (Recommends) | Entries are scoped with `OnlyShowIn=SmechDesktop;`. |
-| Tray icons (StatusNotifierItem host) | Winbar (planned) | | Nothing owns `org.kde.StatusNotifierWatcher` until Winbar exists. |
+| Tray icons (StatusNotifierItem host) | SmechBar | `smechbar` | Owns `org.kde.StatusNotifierWatcher` and renders the apps' dbusmenu menus; works next to Plasma's watcher when one is running. |
 
 ## Not covered yet
 
@@ -29,24 +30,25 @@ works, but there is no logout dialog (that lives in plasmashell/ksmserver).
 
 ## KWin version policy
 
-**Now:** SmechDesktop is pinned to the **KWin 6.6 series** from the distribution archive (`kwin-wayland >= 4:6.6.0~,
-<< 4:6.7~`). Ubuntu 26.04 ships 6.6.7, so the packages install there. Debian forky/sid ships 6.7.4, so they do **not**
-install on Debian yet.
+SmechDesktop runs its own KWin: **`kwin-smechdesktop`**, stock upstream KWin 6.6.x (currently 6.6.7) with one packaging patch
+that lowers the required Plasma-internal library version to what Ubuntu 26.04 has. It is installed in the private prefix
+`/usr/lib/kwin-smechdesktop` and shares no file with Plasma's `kwin-*` packages, so a newer KWin arriving with Plasma never
+conflicts with it. `smechdesktop-generic` depends on it, and the old archive pin on `kwin-wayland` is gone.
 
-**Planned (not started): `kwin-smechdesktop`.** A KWin build owned by SmechDesktop: stock KWin 6.6.x, kept separate from
-Plasma's own `kwin-wayland`/`kwin-common`, so that a newer KWin arriving with Plasma never conflicts with it and the
-version is the same on Debian and Ubuntu. When it exists, `smechdesktop-generic` depends on `kwin-smechdesktop` and the
-archive pin above is removed. Things to settle when it is built (none decided yet):
-
-- It must not share any file path with Plasma's KWin (own install prefix, own plugin directory, own D-Bus and systemd
-  unit names), and the session must point Qt and the loader at that prefix.
+- The session script uses the private KWin when it exists (`SMECHDESKTOP_KWIN_PREFIX` changes the prefix,
+  `SMECHDESKTOP_KWIN` picks any binary). It adds the private Qt plugin, QML and data directories to `QT_PLUGIN_PATH`,
+  `QML_IMPORT_PATH` and `XDG_DATA_DIRS` for KWin only; `smechdesktop-autostart` restores the original values, so programs
+  started in the session never see them.
 - Both KWins register `org.kde.KWin` on the session bus, so only one runs per login, which suits two separate sessions.
-- KWin 6.6 is built against KDE Frameworks, KDecoration, Qt and kglobalacceld from the archive; on Debian forky those are
-  newer than 6.6 expects, so the build may need patches.
-- Owning the build means owning KWin security updates (the distribution's security team will not cover it).
+- Settings are shared: KWin reads `~/.config/kwinrc` like any KWin. System Settings modules for KWin are not built here.
+- The 6.6 series is the one under KDE's long-term-support effort; the SmechDesktop release calendar is in
+  `docs/SUPPORT-POLICY.md`.
+- **Not yet checked:** building `kwin-smechdesktop` on Debian forky, where KDE Frameworks are newer than KWin 6.6 expects
+  (it may need patches).
+- Owning the build means owning KWin security updates: the distribution's security team does not cover this package.
 
 ## Plasma versions
 
 Protocol facts in this repository were read from the KWin **6.6.7** source (Ubuntu 26.04). Debian
-forky/sid currently ships KWin 6.7.4 (outside the pin). `make check-runtime` repeats the protocol checks on whatever
+forky/sid currently ships KWin 6.7.4 (a different series from the one SmechDesktop runs). `make check-runtime` repeats the protocol checks on whatever
 KWin is installed; run it after each KWin update.

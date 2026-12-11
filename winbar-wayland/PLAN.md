@@ -1,6 +1,9 @@
 # Winbar for Wayland on KWin: porting plan
 
-Status: plan only. No taskbar code exists yet. Facts below marked **verified** were read from
+Status (2026-12-11): phases 1 to 3 are done in SmechBar 0.2.0 (layer-shell bar, task buttons with pins and window
+lists, system tray with dbusmenu, clock), packaged as `smechbar`. Phase 4 (start menu, search, session actions, Meta key),
+phase 5 (settings, theming, HiDPI) and the autopkgtest part of phase 6 are open. The sections below were written
+as a plan before that code existed; facts marked **verified** were read from
 KWin 6.6.7, plasma-wayland-protocols 1.20.0 and jmanc3/winbar on 2026-12-08; everything else
 is a design decision or an assumption and is labeled as such.
 
