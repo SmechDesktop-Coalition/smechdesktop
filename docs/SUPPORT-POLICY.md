@@ -50,12 +50,42 @@ Fix releases are published on the **1st of the month**.
 The two months at the end of each cycle are working time for the next yearly release. They are not a
 period without support (see the next section).
 
+## Extended branch (X)
+
+An Ubuntu flavor's LTS release is supported for **three years**. A yearly release is normally supported only
+until the next one is published (about one year), so a yearly release that a flavor ships as its LTS needs two
+more years of fixes. The **extended branch (X)** provides them. X is not a different desktop and not a newer
+KWin: it is the same yearly release, kept alive with more fix releases.
+
+| Support year | Releases of the yearly release `0.N.0` | Count |
+|---|---|---|
+| Year 1 (initial support) | `0.N.1` to `0.N.10` (the monthly fix releases above) | 10 |
+| Year 2 (X) | `0.N.11` to `0.N.20` | 10 |
+| Year 3 (X) | `0.N.21` to `0.N.30` | 10 |
+
+Rules for X:
+
+- **Fixes only.** No new features, no change of KWin series, no change of the package set. This is the same
+  rule as for the monthly fix releases.
+- **Cadence.** The same as in year one: ten scheduled fix releases a year, on the 1st of the month from January
+  through October, and no scheduled release in November. Security fixes still go out of band.
+- **Source of the fixes.** More cherry-picking. When upstream has stopped publishing point releases of the KWin
+  series, the fixes are picked one by one from upstream's stable branch and from SmechDesktop's own `main`
+  branch, with the recording and review rules below. We control both the desktop and the flavor packaging
+  that ships it, so a fix needs no outside agreement to be released.
+- **Which release gets X.** Only the yearly release that a flavor ships as its LTS. Every other yearly release
+  is supported until the next one is published, as before. Which release that is will be decided when the
+  flavor exists.
+- **Not a promise yet.** There is no flavor today and no application has been made. Until there is, X is the
+  plan for how an LTS flavor release would be kept supported, not a commitment to users.
+
 ## Security fixes
 
 - A critical security fix for KWin does **not** wait for the first of the month. It is released as soon as
   a fix is available and has been tested, as an extra fix release. This also applies in November and
   December, after the last scheduled fix release.
-- Fixes are supported for a yearly release until the next yearly release is published.
+- Fixes are supported for a yearly release until the next yearly release is published. The one exception is the
+  release that a flavor ships as its LTS, which stays supported for three years through X (see above).
 - We watch KDE's security advisories and the Debian and Ubuntu security trackers for KWin.
 
 ## What every release states
@@ -81,7 +111,8 @@ for the reviewer, not a replacement for review.
 ## What is not promised
 
 - New features in fix releases.
-- Support for a yearly release after the next one is published.
+- Support for a yearly release after the next one is published, except the extended branch (X) of a flavor's
+  LTS release.
 - Fixes for components other than KWin through this schedule. Other components follow their own packages in
   the archive.
 
@@ -90,3 +121,5 @@ for the reviewer, not a replacement for review.
 - Whether the 1st of the month stays as the fix-release day when it falls on a public holiday (for example
   1 January) is undecided.
 - The minimum Qt and KDE Frameworks versions for `0.2.0` have not been measured yet.
+- Which yearly release becomes the flavor's LTS (and so gets X) is undecided, and so are the calendar dates of
+  the X releases; they follow the same 1st-of-the-month pattern from the January after the first year.
