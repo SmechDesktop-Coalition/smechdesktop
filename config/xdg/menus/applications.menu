@@ -1,7 +1,7 @@
 <!DOCTYPE Menu PUBLIC "-//freedesktop//DTD Menu 1.0//EN"
  "http://www.freedesktop.org/standards/menu-spec/menu-1.0.dtd">
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
-<!-- SPDX-FileCopyrightText: 2026 Smech -->
+<!-- SPDX-FileCopyrightText: 2026 Smech <andreiionutstefan.smech@gmail.com>, <smech@smech.xyz> -->
 <!-- Minimal menu so KDE's service database (KService/ksycoca) is populated without plasma-workspace.  KWin uses that
      database to match a client's executable to its .desktop file, and only then hands out private protocols such as
      org_kde_plasma_window_management (X-KDE-Wayland-Interfaces).  Without any applications.menu the database is empty

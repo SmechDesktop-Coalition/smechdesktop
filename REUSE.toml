@@ -8,19 +8,19 @@ path = ["README.md", "REUSE.toml", ".gitignore", "debian/**", "docs/**", "packag
         "session/**", "config/**", "man/**", "winbar-wayland/*.md", "winbar-wayland/data/*.desktop",
         "winbar-wayland/src/**", "branding/smech/xdg/smechdesktop-branding.conf", "branding/README.md"]
 precedence = "override"
-SPDX-FileCopyrightText = "2026 Smech"
+SPDX-FileCopyrightText = "2026 Smech <andreiionutstefan.smech@gmail.com>, <smech@smech.xyz>"
 SPDX-License-Identifier = "GPL-3.0-or-later"
 
 [[annotations]]
 path = "branding/smech/icons/**"
 precedence = "override"
-SPDX-FileCopyrightText = "2026 Smech"
+SPDX-FileCopyrightText = "2026 Smech <andreiionutstefan.smech@gmail.com>, <smech@smech.xyz>"
 SPDX-License-Identifier = "CC-BY-SA-4.0"
 
 [[annotations]]
 path = "branding/smech/wallpapers/**"
 precedence = "override"
-SPDX-FileCopyrightText = "2026 Smech"
+SPDX-FileCopyrightText = "2026 Smech <andreiionutstefan.smech@gmail.com>, <smech@smech.xyz>"
 SPDX-License-Identifier = "CC-BY-SA-4.0"
 
 # Derived from Breeze Dark (KDE).  The file carries its own SPDX header, so it is not annotated here.

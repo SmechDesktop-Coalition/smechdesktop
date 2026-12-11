@@ -1,6 +1,6 @@
 #!/bin/sh
 # SPDX-License-Identifier: GPL-3.0-or-later
-# SPDX-FileCopyrightText: 2026 Smech
+# SPDX-FileCopyrightText: 2026 Smech <andreiionutstefan.smech@gmail.com>, <smech@smech.xyz>
 #
 # Start the polkit authentication agent.  polkit-kde-agent-1 installs its own
 # autostart entry, but that one is limited to OnlyShowIn=KDE;, so SmechDesktop

@@ -1,6 +1,6 @@
 #!/bin/sh
 # SPDX-License-Identifier: GPL-3.0-or-later
-# SPDX-FileCopyrightText: 2026 Smech
+# SPDX-FileCopyrightText: 2026 Smech <andreiionutstefan.smech@gmail.com>, <smech@smech.xyz>
 #
 # smechdesktop-brand KEY [DEFAULT]
 # Print the value of KEY from smechdesktop-branding.conf, searched in $XDG_CONFIG_HOME, then each directory of

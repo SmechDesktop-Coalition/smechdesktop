@@ -1,6 +1,6 @@
 #!/bin/bash
 # SPDX-License-Identifier: GPL-3.0-or-later
-# SPDX-FileCopyrightText: 2026 Smech
+# SPDX-FileCopyrightText: 2026 Smech <andreiionutstefan.smech@gmail.com>, <smech@smech.xyz>
 #
 # Inspect the built .deb files (default directory: the parent of the source tree):
 #   smechdesktop-generic   the complete desktop, no Smech branding, never depends on the branded package

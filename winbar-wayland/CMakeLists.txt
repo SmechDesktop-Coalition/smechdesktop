@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-# SPDX-FileCopyrightText: 2026 Smech
+# SPDX-FileCopyrightText: 2026 Smech <andreiionutstefan.smech@gmail.com>, <smech@smech.xyz>
 cmake_minimum_required(VERSION 3.22)
 project(smechdesktop-winbar-wayland VERSION 0.1.0 LANGUAGES C CXX)
 
