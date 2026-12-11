@@ -75,6 +75,50 @@ static_checks() {
     printf '%s\n' "$out" | grep -q '^exec: .*kwin_wayland.* --exit-with-session=.*smechdesktop-autostart' \
         && ok "session execs kwin_wayland with the autostart client" || bad "session exec line: $out"
 
+    # KWin selection: the private kwin-smechdesktop prefix wins, then the system KWin; SMECHDESKTOP_KWIN overrides both.
+    # A fake prefix with an executable wrapper stands in for the real package, so this needs nothing installed.
+    kt=$(mktemp -d)
+    mkdir -p "$kt/bin"; printf '#!/bin/sh\nexit 0\n' > "$kt/bin/kwin_wayland_wrapper"; chmod +x "$kt/bin/kwin_wayland_wrapper"
+    pout=$(env -u DBUS_SESSION_BUS_ADDRESS -u QT_PLUGIN_PATH -u QML_IMPORT_PATH SMECHDESKTOP_KWIN_PREFIX="$kt" \
+           bin/smechdesktop-session --dry-run 2>&1)
+    printf '%s\n' "$pout" | grep -q "^exec: $kt/bin/kwin_wayland_wrapper " \
+        && ok "session prefers the private KWin prefix" || bad "private KWin not chosen: $pout"
+    printf '%s\n' "$pout" | grep -qx "SMECHDESKTOP_KWIN_PRIVATE=1" \
+        && ok "private KWin is flagged as private" || bad "SMECHDESKTOP_KWIN_PRIVATE not set"
+    printf '%s\n' "$pout" | grep -qx "QT_PLUGIN_PATH=$kt/lib/plugins" \
+        && ok "private KWin gets its Qt plugin path" || bad "QT_PLUGIN_PATH for the private KWin"
+    printf '%s\n' "$pout" | grep -qx "QML_IMPORT_PATH=$kt/lib/qml" \
+        && ok "private KWin gets its QML path" || bad "QML_IMPORT_PATH for the private KWin"
+    printf '%s\n' "$pout" | grep -q "^XDG_DATA_DIRS=$kt/share:" \
+        && ok "private KWin gets its data directory" || bad "XDG_DATA_DIRS for the private KWin"
+    fout=$(env -u DBUS_SESSION_BUS_ADDRESS -u QT_PLUGIN_PATH -u QML_IMPORT_PATH SMECHDESKTOP_KWIN_PREFIX=/nonexistent \
+           bin/smechdesktop-session --dry-run 2>&1)
+    if printf '%s\n' "$fout" | grep -qx "SMECHDESKTOP_KWIN_PRIVATE=" && printf '%s\n' "$fout" | grep -qx "QT_PLUGIN_PATH="; then
+        ok "without the private prefix no private paths are set"
+    else bad "private paths set without the private prefix: $fout"; fi
+    oout=$(env -u DBUS_SESSION_BUS_ADDRESS SMECHDESKTOP_KWIN_PREFIX="$kt" SMECHDESKTOP_KWIN=/usr/bin/true \
+           bin/smechdesktop-session --dry-run 2>&1)
+    printf '%s\n' "$oout" | grep -q "^exec: /usr/bin/true " && printf '%s\n' "$oout" | grep -qx "SMECHDESKTOP_KWIN_PRIVATE=" \
+        && ok "SMECHDESKTOP_KWIN overrides the private prefix" || bad "SMECHDESKTOP_KWIN override: $oout"
+
+    # smechdesktop-autostart must hand the original values back to the programs it starts.
+    mkdir -p "$kt/autostart"
+    printf '[Desktop Entry]\nType=Application\nName=probe\nExec=sh -c "env > %s/env.out"\nOnlyShowIn=SmechDesktop;\n' "$kt" > "$kt/autostart/probe.desktop"
+    QT_PLUGIN_PATH=/private/plugins:/orig/plugins SMECHDESKTOP_ORIG_QT_PLUGIN_PATH=/orig/plugins \
+    QML_IMPORT_PATH=/private/qml SMECHDESKTOP_ORIG_QML_IMPORT_PATH=__unset__ \
+    XDG_DATA_DIRS=/private/share:/usr/share SMECHDESKTOP_ORIG_XDG_DATA_DIRS=/usr/share SMECHDESKTOP_KWIN_PRIVATE=1 \
+    SMECHDESKTOP_NO_DEX=1 SMECHDESKTOP_SKIP_DBUS_ENV=1 XDG_CONFIG_DIRS="$kt" SMECHDESKTOP_SHARE="$kt" \
+        timeout 3 libexec/smechdesktop-autostart >/dev/null 2>&1 || true
+    sleep 1
+    if [ -f "$kt/env.out" ] \
+       && grep -qx "QT_PLUGIN_PATH=/orig/plugins" "$kt/env.out" \
+       && grep -qx "XDG_DATA_DIRS=/usr/share" "$kt/env.out" \
+       && ! grep -q "^QML_IMPORT_PATH=" "$kt/env.out" \
+       && ! grep -q "^SMECHDESKTOP_\(KWIN_PRIVATE\|ORIG_\)" "$kt/env.out"; then
+        ok "autostart restores the original Qt and data paths for session programs"
+    else bad "autostart environment hand-off: $(cat "$kt/env.out" 2>/dev/null | grep -E 'QT_PLUGIN|QML_IMPORT|XDG_DATA|SMECHDESKTOP_' | tr '\n' ' ')"; fi
+    rm -rf "$kt"
+
     if grep -rnEv '^\s*#' bin libexec config/xdg config/applications 2>/dev/null | grep -i plasmashell; then
         bad "plasmashell is referenced outside comments"
     else ok "no plasmashell references outside comments"; fi
