@@ -82,7 +82,7 @@ Open question for the owner: A (fork) or B (rewrite)? The rest of this plan is w
   state from the window-management protocol, click = activate / minimize, middle = close, right = menu.
 - Start menu: app grid from XDG `.desktop` files, search via `libkf6runner`, session actions
   (lock, logout, suspend, power off) via logind and `org.kde.LogoutPrompt` equivalents (to be decided).
-- Meta key: KWin's `[ModifierOnlyShortcuts] Meta=` calls `org.smechdesktop.Winbar /Winbar toggleStartMenu`
+- Meta key: the start menu program (`winbar-wl`) registers Meta alone as a global shortcut over D-Bus (`org.kde.KGlobalAccel` `doRegister` and `setShortcut`) and opens the menu when `globalShortcutPressed` arrives. KWin 6 does not read `[ModifierOnlyShortcuts]` from kwinrc, and kglobalacceld here does not read the `[services]` entries of the system `kglobalshortcutsrc`, so neither can carry this shortcut
   (already in `config/xdg/kwinrc`); Winbar owns that D-Bus name.
 
 ## 6. Phases and exit criteria

@@ -34,8 +34,3 @@ NoiseStrength=4
 Number=4
 Rows=1
 
-[ModifierOnlyShortcuts]
-# Pressing and releasing Meta alone opens the Winbar start menu over D-Bus
-# (see winbar-wayland/PLAN.md).  Without Winbar the call finds no owner and is ignored;
-# the application launcher is then Meta+Space (kglobalshortcutsrc).
-Meta=org.smechdesktop.Winbar,/Winbar,org.smechdesktop.Winbar,toggleStartMenu

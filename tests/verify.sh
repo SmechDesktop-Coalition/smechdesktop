@@ -29,7 +29,7 @@ static_checks() {
 
     check "SmechBar autostart entry is present" grep -qx 'Exec=smechbar' config/xdg/autostart/smechdesktop-smechbar.desktop
     check "start menu autostart entry is present" grep -qx 'Exec=winbar-wl' config/xdg/autostart/smechdesktop-startmenu.desktop
-    check "the Meta key calls the start menu's D-Bus method" grep -q '^Meta=org.smechdesktop.Winbar,/Winbar,org.smechdesktop.Winbar,toggleStartMenu' config/xdg/kwinrc
+    check "kwinrc has no [ModifierOnlyShortcuts] (KWin 6 ignores it; the start menu program registers Meta itself)" bash -c '! grep -q ModifierOnlyShortcuts config/xdg/kwinrc'
     check "branding.conf sets the mascot as start icon" grep -qx 'StartIcon=smechdesktop-mascot' branding/smech/xdg/smechdesktop-branding.conf
     for sz in 16 22 24 32 48 64 96 128 256 512; do
         png=branding/smech/icons/hicolor/${sz}x${sz}/apps/smechdesktop-mascot.png
