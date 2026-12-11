@@ -5,14 +5,23 @@ export DEB_BUILD_MAINT_OPTIONS = hardening=+all
 %:
 	dh $@
 
-# Nothing to compile: the session package is scripts and configuration.
+# The session packages are scripts and configuration (nothing to compile); only the settings app is built.
+override_dh_auto_configure:
+	dh_auto_configure --sourcedirectory=settings --buildsystem=cmake
+
 override_dh_auto_build:
+	dh_auto_build --sourcedirectory=settings --buildsystem=cmake
+
+override_dh_auto_clean:
+	dh_auto_clean --sourcedirectory=settings --buildsystem=cmake
 
 override_dh_auto_install:
 	$(MAKE) install DESTDIR=$(CURDIR)/debian/smechdesktop-generic PREFIX=/usr
 	$(MAKE) install-branding DESTDIR=$(CURDIR)/debian/smechdesktop-branded PREFIX=/usr
+	dh_auto_install --sourcedirectory=settings --buildsystem=cmake --destdir=debian/smechdesktop-settings
 
 override_dh_auto_test:
 ifeq (,$(filter nocheck,$(DEB_BUILD_OPTIONS)))
 	bash tests/verify.sh static
+	dh_auto_test --sourcedirectory=settings --buildsystem=cmake
 endif

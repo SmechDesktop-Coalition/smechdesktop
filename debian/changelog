@@ -1,3 +1,22 @@
+smechdesktop (0.2.0) UNRELEASED; urgency=medium
+
+  * Run on kwin-smechdesktop (>= 6.6.7), SmechDesktop's own KWin in the
+    private prefix /usr/lib/kwin-smechdesktop, instead of Plasma's
+    kwin-wayland pinned to the 6.6 series.  The session starts it when it is
+    present and falls back to the system KWin; the private Qt, QML and data
+    paths are given to KWin only.
+  * New package smechdesktop-settings: a Qt 6 and Kirigami settings app
+    (Taskbar, Appearance and Windows pages), with a manual page.
+    Recommended by smechdesktop-generic.
+  * Correct the license records: SmechDesktop.colors and kdeglobals are
+    derived from Breeze Dark and stay LGPL-2.0-or-later (they were listed as
+    GPL-3+).
+  * Tests: the private-KWin selection and environment hand-off, and the
+    package checks for the new dependency, the branded look files and the
+    settings package.
+
+ -- Smech <smech@smech.xyz>  Fri, 11 Dec 2026 12:00:00 +0200
+
 smechdesktop (0.1.3) resolute; urgency=medium
 
   * Branded look: palette keys, generated wallpaper, KDE color scheme and

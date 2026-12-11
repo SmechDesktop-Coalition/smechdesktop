@@ -1,0 +1,61 @@
+.\" SPDX-License-Identifier: GPL-3.0-or-later
+.\" SPDX-FileCopyrightText: 2026 Smech <andreiionutstefan.smech@gmail.com>, <smech@smech.xyz>
+.TH SMECHDESKTOP-SETTINGS 1 "December 2026" "smechdesktop-settings 0.1.0" "SmechDesktop"
+.SH NAME
+smechdesktop-settings \- settings for SmechBar and the SmechDesktop session
+.SH SYNOPSIS
+.B smechdesktop-settings
+.RB [ \-\-help ]
+.SH DESCRIPTION
+.B smechdesktop-settings
+is a small Qt 6 and Kirigami application with three pages:
+.TP
+.B Taskbar
+Pinned apps, text labels on task buttons, the first day of the week in the calendar, and the command run when the
+network icon is clicked.
+.TP
+.B Appearance
+The background, surface, accent and text colors of the bar and the menus, and the wallpaper.
+.TP
+.B Windows
+The title-bar buttons, the window border, the focus policy, the number of virtual desktops, and blur.
+.PP
+A change is staged when you edit a field and written only when you press
+.BR Apply .
+Applying restarts the bar when the taskbar or appearance settings changed, and asks KWin to reload its configuration
+when a window setting changed.
+.B Discard
+drops the staged changes without writing anything.
+.PP
+Only the user's own files are written, each atomically, and every key and comment the program does not manage is kept.
+Files installed by packages are never changed.
+.SH OPTIONS
+.TP
+.B \-\-help
+Print the command-line options and exit.
+.PP
+.B \-\-self\-test
+,
+.B \-\-screenshot
+.I FILE
+,
+.B \-\-page
+.I N
+and
+.B \-\-with\-pending
+exist for the test suite and the documentation: they load the window, or render one page to a picture, and exit.
+.SH FILES
+.TP
+.I ~/.config/smechbar/smechbar.conf
+Taskbar settings (the keys pinned, labels, week_starts_sunday and network_command).
+.TP
+.I ~/.config/smechdesktop-branding.conf
+Colors and wallpaper, in the section [Branding].
+.TP
+.I ~/.config/kwinrc
+Window settings.
+.SH SEE ALSO
+.BR smechbar (1),
+.BR smechdesktop-session (1)
+.SH AUTHORS
+Smech <smech@smech.xyz>.

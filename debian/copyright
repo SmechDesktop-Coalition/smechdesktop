@@ -6,6 +6,10 @@ Files: *
 Copyright: 2026 Smech <andreiionutstefan.smech@gmail.com>, <smech@smech.xyz>
 License: GPL-3+
 
+Files: settings/*
+Copyright: 2026 Smech <andreiionutstefan.smech@gmail.com>, <smech@smech.xyz>
+License: GPL-3+
+
 Files: debian/*
 Copyright: 2026 Smech <andreiionutstefan.smech@gmail.com>, <smech@smech.xyz>
 License: GPL-3+

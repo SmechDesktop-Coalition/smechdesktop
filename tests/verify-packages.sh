@@ -41,6 +41,20 @@ dep "$G" | grep -q 'kwin-smechdesktop (>= 6.6.7)' && ok "generic depends on kwin
 dep "$G" | grep -q 'kwin-wayland' && bad "generic still depends on or pins kwin-wayland" || ok "generic does not depend on Plasma's kwin-wayland"
 dep "$G" | grep -q 'smechdesktop-branded' && bad "generic depends on branded" || ok "generic does not depend on branded"
 
+# The settings app: a compiled package (any architecture), so it is not matched by the *_all.deb lookup above.
+S=$(ls "$dir"/smechdesktop-settings_*.deb 2>/dev/null | head -1)
+if [ -n "$S" ]; then
+    ok "built: $(basename "$S")"
+    for f in usr/bin/smechdesktop-settings usr/share/applications/smechdesktop-settings.desktop; do
+        list "$S" | grep -q "$f\$" && ok "settings ships /$f" || bad "settings is missing /$f"
+    done
+    dpkg-deb -f "$G" Recommends | grep -q 'smechdesktop-settings' && ok "generic recommends the settings app" || bad "generic does not recommend smechdesktop-settings"
+    list "$G" | grep -q 'smechdesktop-settings' && bad "generic ships settings files" || ok "generic ships no settings files"
+    dpkg-deb -f "$S" Depends | grep -q 'smechdesktop-generic' && bad "settings depends on the desktop packages" || ok "settings does not depend on the desktop packages"
+else
+    bad "missing smechdesktop-settings .deb in $dir"
+fi
+
 t=$(mktemp -d); dpkg-deb -x "$G" "$t/g"; dpkg-deb -x "$B" "$t/b"
 brand="$t/g/usr/libexec/smechdesktop/smechdesktop-brand"; gx="$t/g/usr/share/smechdesktop/xdg"; bx="$t/b/usr/share/smechdesktop/xdg"
 v=$(env XDG_CONFIG_HOME=/nonexistent XDG_CONFIG_DIRS="$gx" "$brand" StartIcon start-here)
