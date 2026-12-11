@@ -4,6 +4,7 @@
 
 #include "Catalog.h"
 
+#include <QDBusMessage>
 #include <QList>
 #include <QMap>
 #include <QObject>
@@ -46,6 +47,11 @@ public:
 
     QString userPath(const QString &file) const;
 
+    // The notification KDE's own code sends after saving a config file, which running programs (KWin for the layouts and
+    // the cursor, Qt apps for fonts) watch: the signal ConfigChanged of org.kde.kconfig.notify on the path "/<file name>",
+    // with the changed keys of each group (a{saay}).  Public so the tests can look at the message without a session bus.
+    static QDBusMessage configChangedMessage(const QString &configName, const QMap<QString, QStringList> &changes);
+
 signals:
     void pendingChanged();
     void noteChanged();
@@ -71,7 +77,8 @@ private:
     void restartBar();
     void restartIdle();
     void reloadKWin();
-    void reloadKeyboard();
+    // KWin reads [Desktops] Number only when it starts; running sessions are changed through its D-Bus manager.
+    bool applyDesktopCount(int count);
 
     QString m_root;
     Catalog m_catalog;

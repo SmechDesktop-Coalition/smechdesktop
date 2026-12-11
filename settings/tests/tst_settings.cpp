@@ -5,6 +5,7 @@
 #include "SystemInfo.h"
 #include "Catalog.h"
 
+#include <QDBusMessage>
 #include <QFile>
 #include <QSignalSpy>
 #include <QTemporaryDir>
@@ -218,6 +219,20 @@ private slots:
         QCOMPARE(SystemInfo::humanDuration(60), QString("1 minute"));
         QCOMPARE(SystemInfo::humanDuration(3 * 3600 + 5 * 60), QString("3 hours, 5 minutes"));
         QCOMPARE(SystemInfo::humanDuration(86400 + 3600), QString("1 day, 1 hour"));
+    }
+
+    void theConfigChangedMessageIsTheOneKDESends()
+    {
+        // Captured from kwriteconfig6 --notify: path "/kxkbrc", interface org.kde.kconfig.notify, signal ConfigChanged,
+        // arguments a{saay}: group -> the changed keys.  KWin reloads the keyboard layouts when it receives it.
+        const QDBusMessage m = Backend::configChangedMessage("kxkbrc", {{"Layout", {"LayoutList", "Use"}}});
+        QCOMPARE(m.type(), QDBusMessage::SignalMessage);
+        QCOMPARE(m.path(), QString("/kxkbrc"));
+        QCOMPARE(m.interface(), QString("org.kde.kconfig.notify"));
+        QCOMPARE(m.member(), QString("ConfigChanged"));
+        QCOMPARE(m.arguments().size(), 1);
+        // The wire signature (a{saay}) only exists once a message is sent on a bus; tests/ui-settings.sh checks it live:
+        // KWin reloads its settings when it receives this message.
     }
 
     // ---------------- every other setting ----------------

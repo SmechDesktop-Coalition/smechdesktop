@@ -5,6 +5,10 @@
 #include "ConfigFile.h"
 
 #include <QDBusConnection>
+#include <QDBusArgument>
+#include <QDBusInterface>
+#include <QDBusReply>
+#include <QDBusVariant>
 #include <QDBusMessage>
 #include <QDir>
 #include <QFile>
@@ -421,10 +425,74 @@ void Backend::reloadKWin()
     QDBusConnection::sessionBus().send(m);
 }
 
-void Backend::reloadKeyboard()
+bool Backend::applyDesktopCount(int count)
 {
-    QDBusConnection::sessionBus().send(
-        QDBusMessage::createSignal(QStringLiteral("/Layouts"), QStringLiteral("org.kde.keyboard"), QStringLiteral("reloadConfig")));
+    if (count < 1 || count > 20)
+        return false;
+    const QString service = QStringLiteral("org.kde.KWin");
+    const QString path = QStringLiteral("/VirtualDesktopManager");
+    const QString iface = QStringLiteral("org.kde.KWin.VirtualDesktopManager");
+    QDBusInterface manager(service, path, iface, QDBusConnection::sessionBus());
+    if (!manager.isValid())
+        return false; // no KWin on the session bus (a test, or a session without it): the file is read at the next start
+    manager.setTimeout(3000);
+    int current = manager.property("count").toInt();
+    while (current < count) {
+        const QDBusMessage reply = manager.call(QStringLiteral("createDesktop"), static_cast<uint>(current), tr("Desktop %1").arg(current + 1));
+        if (reply.type() == QDBusMessage::ErrorMessage)
+            return false;
+        ++current;
+    }
+    while (current > count) {
+        // the last desktop's id comes from the manager's list of (position, id, name)
+        QDBusMessage get = QDBusMessage::createMethodCall(service, path, QStringLiteral("org.freedesktop.DBus.Properties"), QStringLiteral("Get"));
+        get << iface << QStringLiteral("desktops");
+        const QDBusMessage list = QDBusConnection::sessionBus().call(get, QDBus::Block, 3000);
+        if (list.type() != QDBusMessage::ReplyMessage || list.arguments().isEmpty())
+            return false;
+        const QDBusArgument arg = list.arguments().first().value<QDBusVariant>().variant().value<QDBusArgument>();
+        QString lastId;
+        uint lastPosition = 0;
+        arg.beginArray();
+        while (!arg.atEnd()) {
+            uint position = 0;
+            QString id, name;
+            arg.beginStructure();
+            arg >> position >> id >> name;
+            arg.endStructure();
+            if (lastId.isEmpty() || position >= lastPosition) {
+                lastId = id;
+                lastPosition = position;
+            }
+        }
+        arg.endArray();
+        if (lastId.isEmpty())
+            return false;
+        const QDBusMessage reply = manager.call(QStringLiteral("removeDesktop"), lastId);
+        if (reply.type() == QDBusMessage::ErrorMessage)
+            return false;
+        --current;
+    }
+    return true;
+}
+
+QDBusMessage Backend::configChangedMessage(const QString &configName, const QMap<QString, QStringList> &changes)
+{
+    QDBusMessage message = QDBusMessage::createSignal(QLatin1Char('/') + configName, QStringLiteral("org.kde.kconfig.notify"), QStringLiteral("ConfigChanged"));
+    QDBusArgument arg;
+    arg.beginMap(QMetaType::fromType<QString>(), QMetaType::fromType<QByteArrayList>());
+    for (auto it = changes.cbegin(); it != changes.cend(); ++it) {
+        QByteArrayList keys;
+        for (const QString &k : it.value())
+            keys << k.toUtf8();
+        arg.beginMapEntry();
+        arg << it.key();
+        arg << keys;
+        arg.endMapEntry();
+    }
+    arg.endMap();
+    message << QVariant::fromValue(arg);
+    return message;
 }
 
 QString Backend::apply()
@@ -445,6 +513,10 @@ QString Backend::apply()
 
     QSet<QString> touched;
     QStringList written;
+    // KDE config files whose watchers (KWin, Qt apps) have to be told: file id -> name on disk
+    const QMap<QString, QString> kdeFiles{{QStringLiteral("kwin"), QStringLiteral("kwinrc")},      {QStringLiteral("kbd"), QStringLiteral("kxkbrc")},
+                                         {QStringLiteral("input"), QStringLiteral("kcminputrc")}, {QStringLiteral("globals"), QStringLiteral("kdeglobals")}};
+    QMap<QString, QMap<QString, QStringList>> changedKeys; // config name -> group -> keys
     for (const QString &file : std::as_const(order)) {
         const QString path = userPath(file);
         if (path.isEmpty())
@@ -472,6 +544,8 @@ QString Backend::apply()
         if (!cf.load())
             return tr("Cannot read %1.").arg(path);
         for (const Change &c : changes) {
+            if (kdeFiles.contains(file))
+                changedKeys[kdeFiles.value(file)][c.section] << c.key;
             if (c.reset) {
                 cf.remove(c.section, c.key);
             } else if (c.enable && isAutostart(file) && !cf.contains(c.section, QStringLiteral("Exec"))) {
@@ -496,12 +570,18 @@ QString Backend::apply()
         restartBar();
         notes << tr("The taskbar was restarted.");
     }
-    if (touched.contains(QStringLiteral("kwin")) || touched.contains(QStringLiteral("input")) || touched.contains(QStringLiteral("kbd"))) {
-        if (touched.contains(QStringLiteral("kbd")))
-            reloadKeyboard();
+    for (auto it = changedKeys.cbegin(); it != changedKeys.cend(); ++it)
+        QDBusConnection::sessionBus().send(configChangedMessage(it.key(), it.value()));
+    if (touched.contains(QStringLiteral("kwin")) || touched.contains(QStringLiteral("input"))) {
         reloadKWin();
         notes << tr("Window and input settings were reloaded.");
+        for (const Change &c : byFile.value(QStringLiteral("kwin"))) {
+            if (c.section == QLatin1String("Desktops") && c.key == QLatin1String("Number") && !c.reset)
+                notes << (applyDesktopCount(c.value.toInt()) ? tr("The number of virtual desktops was changed.") : tr("The number of virtual desktops applies at your next login."));
+        }
     }
+    if (touched.contains(QStringLiteral("kbd")))
+        notes << tr("Keyboard layouts were reloaded.");
     if (touched.contains(QStringLiteral("autostart:") + kIdleFile)) {
         restartIdle();
         notes << tr("The screen lock timer was restarted.");

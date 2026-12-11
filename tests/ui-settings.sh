@@ -53,6 +53,11 @@ echo "windows page:"
 . "$OUT/env"
 dbus-monitor --session "interface='org.kde.KWin',member='reconfigure'" > "$OUT/dbus.log" 2>&1 &
 MON=$!
+dbus-monitor --session "interface='org.kde.kconfig.notify'" > "$OUT/notify.log" 2>&1 &
+NMON=$!
+notify() { gdbus call --session --dest org.freedesktop.Notifications --object-path /org/freedesktop/Notifications \
+    --method org.freedesktop.Notifications.Notify -- fx 0 '' "$1" '' '[]' '{}' -1 >/dev/null; }
+shown() { makoctl list 2>/dev/null | grep -c '^Notification'; }
 sleep 1
 say "abs 400 312" 1; say "click" 2                        # sidebar: Windows
 say "abs 1246 481" 1; say "click" 1                       # virtual desktops: 4 -> 5
@@ -63,6 +68,8 @@ check "the desktop count is 5" grep -qx 'Number=5' "$CFG/kwinrc"
 check "blur is switched off" grep -qx 'blurEnabled=false' "$CFG/kwinrc"
 check "an unmanaged key in kwinrc survives" grep -qx 'KeepMe=yes' "$CFG/kwinrc"
 check "KWin was asked to reload exactly once" test "$(grep -c 'member=reconfigure' "$OUT/dbus.log")" = 1
+sleep 1
+check "KWin now has 5 virtual desktops" bash -c "gdbus call --session --dest org.kde.KWin --object-path /VirtualDesktopManager --method org.freedesktop.DBus.Properties.Get org.kde.KWin.VirtualDesktopManager count | grep -q '5'"
 
 echo "input page:"
 say "abs 400 415" 1; say "click" 2                        # sidebar: Input
@@ -71,15 +78,24 @@ say "abs 1112 735" 1; say "click" 4                       # Apply
 rig_shot "$OUT/input-applied.png"
 check "the cursor size is 32" grep -qx 'cursorSize=32' "$CFG/kcminputrc"
 check "KWin was asked to reload a second time" test "$(grep -c 'member=reconfigure' "$OUT/dbus.log")" = 2
+check "the app sent KDE's change notification for the cursor file (path /kcminputrc)" grep -aq 'path=/kcminputrc; interface=org.kde.kconfig.notify; member=ConfigChanged' "$OUT/notify.log"
+check "the notification names the group and the key (Mouse, cursorSize)" bash -c "grep -a -A8 'path=/kcminputrc' '$OUT/notify.log' | grep -aq 'string \"Mouse\"' && grep -a -A12 'path=/kcminputrc' '$OUT/notify.log' | grep -aq 'array of bytes \"cursorSize\"'"
 
 echo "session page:"
+notify "control"; sleep 0.5; SHOWN_AT_START=$(shown); sleep 2.5; SHOWN_AFTER=$(shown); makoctl dismiss --all 2>/dev/null
+check "with the default 6 seconds a notification is still shown after 2.5 s" test "$SHOWN_AT_START" = 1 -a "$SHOWN_AFTER" = 1
 say "abs 400 505" 1; say "click" 2                        # sidebar: Session
 say "abs 1246 276" 1; say "click" 1                       # lock after: 10 -> 11 minutes
+for i in 1 2 3 4 5; do say "abs 1246 400" 0.4; say "click" 0.4; done   # notifications: 6 -> 1 second
 say "abs 1112 735" 1; say "click" 4                       # Apply
 rig_shot "$OUT/session-applied.png"
 check "the lock timeout is written as a startup entry" grep -q 'timeout 660 ' "$CFG/autostart/smechdesktop-idle.desktop"
+check "the screen lock timer runs with the new 660 seconds" bash -c "pgrep -af swayidle | grep -q 'timeout 660'"
+check "the notification setting is written (1000 ms) and the packaged styling is kept" bash -c "grep -qx 'default-timeout=1000' '$CFG/mako/config' && grep -q '^background-color=' '$CFG/mako/config'"
+notify "after"; sleep 0.5; AFTER_START=$(shown); sleep 2.5; AFTER_LATER=$(shown)
+check "after the change a notification disappears within 2.5 s (mako reloaded)" test "$AFTER_START" = 1 -a "$AFTER_LATER" = 0
 check "the startup entry is complete (type, name and command)" test "$(grep -cE '^(Type|Name|Exec)=' "$CFG/autostart/smechdesktop-idle.desktop")" = 3
-kill "$MON" 2>/dev/null
+kill "$MON" "$NMON" 2>/dev/null
 check "no temporary files are left" test -z "$(find "$CFG" -name '*.tmp*' -o -name '*.new')"
 
 pkill -f /usr/bin/smechdesktop-settings 2>/dev/null; pkill -x vptr 2>/dev/null
