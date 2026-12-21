@@ -2,6 +2,7 @@
 // SPDX-FileCopyrightText: 2026 Smech <andreiionutstefan.smech@gmail.com>, <smech@smech.xyz>
 #include "Backend.h"
 #include "Catalog.h"
+#include "DisplayConfig.h"
 #include "SystemInfo.h"
 
 #include <QCommandLineParser>
@@ -45,8 +46,9 @@ int main(int argc, char *argv[])
     QCommandLineOption shot(QStringLiteral("screenshot"), QStringLiteral("Save a picture of the window to FILE and exit (for the documentation)."),
                             QStringLiteral("FILE"));
     parser.addOption(shot);
-    QCommandLineOption shotPage(QStringLiteral("page"), QStringLiteral("The page for --screenshot: 0 taskbar, 1 appearance, 2 windows, 3 fonts, 4 input, 5 applications, 6 session, 7 system."),
-                                QStringLiteral("N"), QStringLiteral("0"));
+    QCommandLineOption shotPage(QStringLiteral("page"),
+                                QStringLiteral("The page to open: taskbar, appearance, windows, fonts, input, applications, session, display or system (or its number 0-8, in that order)."),
+                                QStringLiteral("PAGE"));
     parser.addOption(shotPage);
     QCommandLineOption withPending(QStringLiteral("with-pending"), QStringLiteral("For --screenshot: stage one change so the Apply bar shows."));
     parser.addOption(withPending);
@@ -60,23 +62,42 @@ int main(int argc, char *argv[])
     Backend backend;
     SystemInfo systemInfo;
     Catalog catalog;
+    DisplayConfig display;
     QQmlApplicationEngine engine;
     engine.rootContext()->setContextProperty(QStringLiteral("backend"), &backend);
     engine.rootContext()->setContextProperty(QStringLiteral("systemInfo"), &systemInfo);
     engine.rootContext()->setContextProperty(QStringLiteral("catalog"), &catalog);
+    engine.rootContext()->setContextProperty(QStringLiteral("display"), &display);
     QObject::connect(
         &engine, &QQmlApplicationEngine::objectCreationFailed, &app, [] { QCoreApplication::exit(1); }, Qt::QueuedConnection);
     engine.loadFromModule("SmechDesktop.Settings", "Main");
     if (engine.rootObjects().isEmpty())
         return 1;
 
+    if (parser.isSet(shotPage)) {
+        static const QStringList pages{QStringLiteral("taskbar"), QStringLiteral("appearance"), QStringLiteral("windows"), QStringLiteral("fonts"),
+                                       QStringLiteral("input"), QStringLiteral("applications"), QStringLiteral("session"), QStringLiteral("display"),
+                                       QStringLiteral("system")};
+        const QString want = parser.value(shotPage).trimmed().toLower();
+        int index = pages.indexOf(want);
+        if (index < 0) {
+            bool ok = false;
+            const int n = want.toInt(&ok);
+            index = ok && n >= 0 && n < pages.size() ? n : -1;
+        }
+        if (index < 0) {
+            qCritical("unknown page '%s'", qPrintable(want));
+            return 2;
+        }
+        if (auto *window = qobject_cast<QQuickWindow *>(engine.rootObjects().constFirst()))
+            window->setProperty("current", index);
+    }
     if (parser.isSet(selfTest))
         QTimer::singleShot(300, &app, [] { QCoreApplication::exit(0); });
     if (parser.isSet(shot)) {
         auto *window = qobject_cast<QQuickWindow *>(engine.rootObjects().constFirst());
         if (!window)
             return 1;
-        window->setProperty("current", parser.value(shotPage).toInt());
         if (parser.isSet(withPending))
             backend.stage(QStringLiteral("bar"), QString(), QStringLiteral("labels"), QStringLiteral("true"));
         const QString file = parser.value(shot);

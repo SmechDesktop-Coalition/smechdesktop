@@ -30,6 +30,7 @@ QQC2.ApplicationWindow {
         { name: qsTr("Input"), icon: "input-keyboard", hint: qsTr("Keyboard and cursor") },
         { name: qsTr("Applications"), icon: "preferences-desktop-default-applications", hint: qsTr("Defaults and startup") },
         { name: qsTr("Session"), icon: "system-lock-screen", hint: qsTr("Lock, notifications, region") },
+        { name: qsTr("Display"), icon: "video-display", hint: qsTr("Monitors and their layout") },
         { name: qsTr("System"), icon: "computer", hint: qsTr("Hardware and software") }
     ]
 
@@ -166,6 +167,7 @@ QQC2.ApplicationWindow {
                 InputPage {}
                 ApplicationsPage {}
                 SessionPage {}
+                DisplayPage {}
                 SystemPage {}
             }
 

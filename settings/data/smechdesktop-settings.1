@@ -8,7 +8,7 @@ smechdesktop-settings \- settings for SmechBar and the SmechDesktop session
 .RB [ \-\-help ]
 .SH DESCRIPTION
 .B smechdesktop-settings
-is a small Qt 6 and Kirigami application with eight pages:
+is a small Qt 6 and Kirigami application with nine pages:
 .TP
 .B Taskbar
 Pinned apps, text labels on task buttons, the first day of the week in the calendar, and the command run when the
@@ -33,6 +33,13 @@ and which applications start at login.
 .B Session
 The idle time before the screen locks, how long and where notifications show, and the formats for numbers and dates.
 .TP
+.B Display
+The monitors: turn each on or off, resolution and refresh rate, scale, rotation, where it sits next to the others, and
+which one is the main monitor, with a preview of the arrangement.
+Changes are made through
+.BR kscreen\-doctor (1)
+and apply at once; the page then asks whether to keep them and goes back to the old settings by itself after 15 seconds.
+.TP
 .B System
 Read-only facts about the machine and the session: operating system, kernel, processor, memory, graphics driver, disk,
 screens, and the versions of SmechDesktop, KWin and SmechBar. A button copies them as text for a bug report.
@@ -56,11 +63,13 @@ Print the command-line options and exit.
 .B \-\-screenshot
 .I FILE
 ,
-.B \-\-page
-.I N
-and
 .B \-\-with\-pending
 exist for the test suite and the documentation: they load the window, or render one page to a picture, and exit.
+.TP
+.BI \-\-page " PAGE"
+Open the window on that page: taskbar, appearance, windows, fonts, input, applications, session, display or system
+(or its number, 0 to 8, in that order).
+Other programs use it, for example the desktop menu's "Display Settings".
 .SH FILES
 .TP
 .I ~/.config/smechbar/smechbar.conf

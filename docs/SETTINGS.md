@@ -6,8 +6,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
 # SmechDesktop Settings (design)
 
 Status: **built** (settings/ in this repository, package smechdesktop-settings). This replaced porting Winbar's own settings menu
-(2026-12-11): that menu configures Winbar's X11 bar, which SmechBar does not use. The app has eight pages: Taskbar, Appearance,
-Windows, Fonts, Input, Applications, Session and System. The table below was the first plan; the pages added since are
+(2026-12-11): that menu configures Winbar's X11 bar, which SmechBar does not use. The app has nine pages: Taskbar, Appearance,
+Windows, Fonts, Input, Applications, Session, Display and System. The table below was the first plan; the pages added since are
 keyboard layouts (kxkbrc), cursor (kcminputrc), fonts, icon theme and formats (kdeglobals), default applications
 (mimeapps.list), startup entries (an override file with Hidden=true), the idle lock (the startup entry that carries its
 timeout), and the notification time and position (mako, started from a copy of the packaged config). Values are checked
@@ -26,6 +26,7 @@ SmechDesktop session. It does not replace KDE's System Settings, and it does not
 | Taskbar | pinned apps (list), labels on task buttons, calendar week starts on Sunday, network command | `~/.config/smechbar/smechbar.conf` (keys `pinned`, `labels`, `week_starts_sunday`, `network_command`) | SmechBar reads this file at start. **Needs a small change in SmechBar** (reload on `SIGHUP`) so a change applies at once; until then the page offers "Restart the bar". |
 | Appearance | background, surface, accent and text colors, wallpaper | `~/.config/smechdesktop-branding.conf` (keys `BackgroundColor`, `SurfaceColor`, `AccentColor`, `TextColor`, `Wallpaper`; read by `smechdesktop-brand`, user directory first) | The wallpaper helper and the bar read it at start; same restart or reload step. |
 | Windows | button order, border size, focus policy, number of virtual desktops, blur | `~/.config/kwinrc` (keys shipped in `config/xdg/kwinrc`) | `org.kde.KWin /KWin reconfigure` over D-Bus. |
+| Display | monitors: on/off, resolution, refresh rate, scale, rotation, position, main monitor | not a file: read and written through `kscreen-doctor` (package `libkscreen-bin`, a Recommends), so KWin keeps the one display configuration | immediately; the page asks "keep these settings?" and reverts by itself after 15 seconds. |
 | Lock | idle time before the screen locks | `~/.config/autostart/smechdesktop-idle.desktop`, which overrides the shipped entry of the same name (the autostart runner lets the earlier directory win) | next login, or restart `swayidle`. |
 | Notifications | display time, screen corner | `~/.config/mako/config` | `makoctl reload`. |
 
