@@ -89,3 +89,31 @@ own reasoning, may not be copyrightable, so (a) or (b) is safer for a logo-like 
 
 Every part ships with tests (headless KWin rig), REUSE/`licensecheck` clean files, man pages and Debian packaging checks
 (`lintian`, `lrc`, `cme`, `reuse lint`) like the existing packages.
+
+## Multi-monitor and display settings (added 2026-12-21)
+
+- **Display settings page** in `smechdesktop-settings` (new page "Display"): lists every output with its name, make and
+  model; per output: enable or disable, resolution and refresh rate (from the modes KWin reports), scale, rotation,
+  position relative to the other outputs (left of, right of, above, below, or mirror) and which one is primary; a
+  preview of the arrangement and an "Apply" with a 15-second "keep these settings?" confirmation that reverts on its own
+  (a wrong mode must never leave the user with a black screen). Backend: `kscreen-doctor` (libkscreen; `--json` to read,
+  `output.NAME.*` arguments to write), so KWin stays the single owner of the display configuration; nothing is written
+  that KWin does not accept. The packages gain a dependency on `kscreen` (provides `kscreen-doctor`) or `libkscreen2`
+  tools, to be checked against the archive.
+- **Context menu**: "Display Settings" starts `smechdesktop-settings --page display` (needs a `--page` option on the
+  settings app, which also lets the start menu and the tray open other pages).
+- **SmechBar on every monitor**: one bar per output. First version: one `smechbar` process per output (the parent
+  watches `wl_output` globals, starts a bar for each output and stops it when the output goes away); only the primary
+  bar hosts the tray (StatusNotifierWatcher, notifications), the others show the start tile, tasks and the clock. Each
+  bar binds its layer surface to its own output and uses that output's scale. Tasks list all windows on every bar at
+  first; "show only this monitor's windows" needs per-window output data that `plasma-window-management` does not give,
+  so that is a later step.
+- **Start menu** opens on the output of the bar whose start tile was used.
+- **Wallpaper engine**: one surface per output with its own scale (already in the plan), and a wallpaper per output
+  is a later option.
+- **Tests**: the nested KWin gets two virtual outputs (`kwin_wayland --output-count 2`, or `--virtual` with
+  `--width/--height` twice) and the rig checks that both bars exist, that the tray is only on the primary, and that
+  hot-plugging an output adds or removes a bar.
+
+Order: 1. `--page` option and the Display page (works with one monitor too), 2. context menu item (with the wallpaper
+engine, part 1 above), 3. SmechBar per output.
