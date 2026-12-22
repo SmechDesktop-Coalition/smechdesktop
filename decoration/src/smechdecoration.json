@@ -1,0 +1,12 @@
+{
+    "KPlugin": {
+        "Description": "Window title bar of SmechDesktop",
+        "EnabledByDefault": true,
+        "Id": "org.smechdesktop.decoration",
+        "Name": "SmechDesktop"
+    },
+    "org.kde.kdecoration3": {
+        "blur": false,
+        "kcmodule": false
+    }
+}

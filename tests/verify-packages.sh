@@ -65,6 +65,15 @@ else
     bad "missing smechdesktop-desktop .deb in $dir"
 fi
 
+C=$(ls "$dir"/smechdesktop-decoration_*.deb 2>/dev/null | head -1)
+if [ -n "$C" ]; then
+    ok "built: $(basename "$C")"
+    list "$C" | grep -q 'org.kde.kdecoration3/org.smechdesktop.decoration.so$' && ok "decoration ships its plugin" || bad "decoration plugin missing"
+    dep "$G" | grep -q 'smechdesktop-decoration' && ok "generic depends on the decoration" || bad "generic does not depend on the decoration"
+else
+    bad "missing smechdesktop-decoration .deb in $dir"
+fi
+
 t=$(mktemp -d); dpkg-deb -x "$G" "$t/g"; dpkg-deb -x "$B" "$t/b"
 brand="$t/g/usr/libexec/smechdesktop/smechdesktop-brand"; gx="$t/g/usr/share/smechdesktop/xdg"; bx="$t/b/usr/share/smechdesktop/xdg"
 v=$(env XDG_CONFIG_HOME=/nonexistent XDG_CONFIG_DIRS="$gx" "$brand" StartIcon start-here)

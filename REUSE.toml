@@ -4,7 +4,7 @@ version = 1
 # this file lets the `reuse` tool agree with it.  The last matching annotation wins (precedence "override").
 
 [[annotations]]
-path = ["README.md", "REUSE.toml", ".gitignore", "debian/**", "docs/**", "packaging/**", "portals/**",
+path = ["decoration/src/*.json", "README.md", "REUSE.toml", ".gitignore", "debian/**", "docs/**", "packaging/**", "portals/**",
         "session/**", "config/**", "man/**", "winbar-wayland/*.md", "winbar-wayland/data/*.desktop",
         "winbar-wayland/src/**", "branding/smech/xdg/smechdesktop-branding.conf", "branding/README.md"]
 precedence = "override"

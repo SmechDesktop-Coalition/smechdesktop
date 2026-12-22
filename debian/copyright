@@ -6,7 +6,7 @@ Files: *
 Copyright: 2026 Smech <andreiionutstefan.smech@gmail.com>, <smech@smech.xyz>
 License: GPL-3+
 
-Files: settings/* desktop/*
+Files: settings/* desktop/* decoration/*
 Copyright: 2026 Smech <andreiionutstefan.smech@gmail.com>, <smech@smech.xyz>
 License: GPL-3+
 

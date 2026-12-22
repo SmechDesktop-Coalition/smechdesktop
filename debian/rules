@@ -6,7 +6,7 @@ export DEB_BUILD_MAINT_OPTIONS = hardening=+all
 	dh $@
 
 # The session packages are scripts and configuration; the desktop and the settings app are compiled.
-APPS = settings desktop
+APPS = settings desktop decoration
 
 override_dh_auto_configure:
 	set -e; for a in $(APPS); do dh_auto_configure --sourcedirectory=$$a --builddirectory=obj-$$a --buildsystem=cmake; done

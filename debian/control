@@ -6,6 +6,9 @@ Build-Depends:
  cmake,
  desktop-file-utils <!nocheck>,
  liblayershellqtinterface-dev,
+ libkdecorations3-dev,
+ libkf6coreaddons-dev,
+ qml6-module-org-kde-coreaddons,
  qml6-module-qtquick-dialogs <!nocheck>,
  qml6-module-org-kde-desktop <!nocheck>,
  qml6-module-org-kde-kirigami <!nocheck>,
@@ -38,6 +41,7 @@ Depends:
  plasma-integration,
  polkit-kde-agent-1,
  smechbar (>= 0.1.0),
+ smechdesktop-decoration (>= ${source:Version}),
  smechdesktop-desktop (>= ${source:Version}),
  swayidle,
  xdg-desktop-portal,
@@ -76,6 +80,19 @@ Description: SmechDesktop with Smech branding, the full experience
  mascot as the taskbar start-button icon and sets the background color.
  .
  Install this package to get the actual SmechDesktop experience.
+
+Package: smechdesktop-decoration
+Architecture: any
+Depends:
+ ${misc:Depends},
+ ${shlibs:Depends},
+Description: window title bar of SmechDesktop
+ A KWin decoration plugin that matches the SmechDesktop taskbar: the app's
+ icon and title on the left, minimize, maximize and close on the right, and
+ an accent line under the active window.  Colors follow the KDE color scheme.
+ .
+ It decorates the windows that leave their title bar to the compositor.  Apps
+ that draw their own, such as GTK 4 apps, keep it.
 
 Package: smechdesktop-desktop
 Architecture: any

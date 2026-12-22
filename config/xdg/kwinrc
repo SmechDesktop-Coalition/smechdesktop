@@ -2,9 +2,9 @@
 # Key names follow KWin 6.6; verify with `make check-runtime` after a KWin bump.
 
 [org.kde.kdecoration2]
-# Window decorations: Breeze, Windows-style button order (minimize, maximize, close on the right).
-library=org.kde.breeze
-theme=Breeze
+# Window decorations: our own (package smechdesktop-decoration), minimize, maximize and close on the right.
+library=org.smechdesktop.decoration
+theme=
 ButtonsOnLeft=
 ButtonsOnRight=IAX
 BorderSize=Normal
