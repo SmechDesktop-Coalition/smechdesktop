@@ -1,0 +1,38 @@
+.TH SMECHDESKTOP-FILES 1 "2026-12-22" "SmechDesktop" "User Commands"
+.SH NAME
+smechdesktop\-files \- file manager for SmechDesktop
+.SH SYNOPSIS
+.B smechdesktop\-files
+.RI [ folder ]
+.SH DESCRIPTION
+Browses and manages files.
+.I folder
+is a path or a
+.B file:
+or
+.B trash:
+URL; without it the home directory is shown.
+File operations are done by KIO, which asks before replacing a file.
+Opening a file never runs it as a program.
+.SH KEYS
+.TP
+.B Ctrl+C, Ctrl+X, Ctrl+V
+Copy, cut, paste.
+.TP
+.B Delete
+Move to the Trash.
+.TP
+.B Shift+Delete
+Delete permanently, after a question.
+.TP
+.B F2
+Rename.
+.TP
+.B Ctrl+Z
+Undo the last file operation.
+.TP
+.B Ctrl+L, Ctrl+F, Ctrl+H
+Type a path, filter the folder, show hidden files.
+.TP
+.B Alt+Left, Alt+Right, Alt+Up
+Back, forward, parent folder.

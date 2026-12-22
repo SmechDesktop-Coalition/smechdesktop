@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Files
+GenericName=File Manager
+Comment=Browse and manage your files
+Exec=smechdesktop-files %U
+Icon=system-file-manager
+Terminal=false
+Categories=System;FileTools;FileManager;Qt;
+MimeType=inode/directory;
+Keywords=folder;explorer;manager;trash;
+StartupNotify=true

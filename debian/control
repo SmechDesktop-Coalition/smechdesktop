@@ -8,6 +8,7 @@ Build-Depends:
  liblayershellqtinterface-dev,
  libkdecorations3-dev,
  libkf6coreaddons-dev,
+ libkf6kio-dev,
  qml6-module-org-kde-coreaddons,
  qml6-module-qtquick-dialogs <!nocheck>,
  qml6-module-org-kde-desktop <!nocheck>,
@@ -43,6 +44,7 @@ Depends:
  smechbar (>= 0.1.0),
  smechdesktop-decoration (>= ${source:Version}),
  smechdesktop-desktop (>= ${source:Version}),
+ smechdesktop-files (>= ${source:Version}),
  swayidle,
  xdg-desktop-portal,
  xdg-desktop-portal-gtk,
@@ -116,6 +118,26 @@ Description: wallpaper and desktop menu for SmechDesktop
  .
  The wallpaper is read from smechdesktop-branding.conf and reloaded when that
  file changes. A small D-Bus interface can set it from other programs.
+
+Package: smechdesktop-files
+Architecture: any
+Depends:
+ kio6,
+ qml6-module-org-kde-desktop,
+ qml6-module-org-kde-kirigami,
+ qml6-module-qtquick,
+ qml6-module-qtquick-controls,
+ qml6-module-qtquick-layouts,
+ qml6-module-qtquick-templates,
+ qml6-module-qtquick-window,
+ hicolor-icon-theme,
+ qt6-svg-plugins,
+ ${misc:Depends},
+ ${shlibs:Depends},
+Description: file manager for SmechDesktop
+ Browses local folders, mounted drives and the Trash, with icon and list
+ views, a path bar, a filter for the current folder, and copy, move, rename,
+ delete and undo. File operations are done by KIO.
 
 Package: smechdesktop-settings
 Architecture: any

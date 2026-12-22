@@ -80,3 +80,8 @@ make check-packages   # after make deb: generic has no branding, branded has it
 ## License
 
 `GPL-3.0-or-later` (see `LICENSES/GPL-3.0-or-later.txt`). The Winbar port is bound by upstream Winbar's GPL-3.0: see `winbar-wayland/LICENSES.md`.
+
+## Files
+
+`smechdesktop-files` (sources in `files/`) is the file manager. It opens folders from the desktop, and does file operations
+through KIO. `files/tests/ui-files.sh` drives it in the nested test desktop.
