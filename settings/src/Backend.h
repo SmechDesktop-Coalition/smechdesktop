@@ -68,7 +68,7 @@ private:
     static QString idOf(const QString &file, const QString &section, const QString &key);
     bool knownSetting(const QString &file, const QString &section, const QString &key) const;
     QList<Change> expand(const QString &file, const QString &section, const QString &key, const QString &value) const;
-    QStringList packagedDirs() const;
+    QStringList packagedDirs(const QString &file = QString()) const;
     QString packagedPath(const QString &file, const QString &dir) const;
     QString readIdleMinutes(const QString &fallback) const;
     static QString idleExec(int minutes);

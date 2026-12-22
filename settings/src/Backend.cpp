@@ -15,6 +15,8 @@
 #include <QFileInfo>
 #include <QProcess>
 #include <QRegularExpression>
+
+#include <algorithm>
 #include <QScopeGuard>
 #include <QSet>
 #include <QStandardPaths>
@@ -110,11 +112,16 @@ QString Backend::userPath(const QString &file) const
     return QString();
 }
 
-QStringList Backend::packagedDirs() const
+QStringList Backend::packagedDirs(const QString &file) const
 {
     QStringList dirs = QString::fromLocal8Bit(qgetenv("XDG_CONFIG_DIRS")).split(QLatin1Char(':'), Qt::SkipEmptyParts);
     dirs << m_root + QStringLiteral("/usr/share/smechdesktop/xdg") << m_root + QStringLiteral("/etc/xdg");
     dirs.removeDuplicates();
+    // Branding only: the packaged directory is the last fallback, so a flavor's or an admin's file in /etc/xdg wins
+    // (the same rule as libexec/smechdesktop-brand).
+    if (file == QLatin1String("brand")) {
+        std::stable_partition(dirs.begin(), dirs.end(), [](const QString &d) { return !d.endsWith(QLatin1String("/smechdesktop/xdg")); });
+    }
     return dirs;
 }
 
@@ -175,7 +182,7 @@ QString Backend::read(const QString &file, const QString &section, const QString
     uf.load();
     if (uf.contains(section, key))
         return uf.value(section, key);
-    for (const QString &dir : packagedDirs()) {
+    for (const QString &dir : packagedDirs(file)) {
         const QString p = packagedPath(file, dir);
         if (p.isEmpty())
             continue;

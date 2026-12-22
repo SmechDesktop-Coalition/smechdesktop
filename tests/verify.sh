@@ -27,6 +27,15 @@ static_checks() {
         check "file exists: $f" test -f "$f"
     done
 
+    # Flavor defaults: /etc/xdg (any dir that is not the packaged one) beats the packaged branding.
+    bt=$(mktemp -d); mkdir -p "$bt/smechdesktop/xdg" "$bt/etc"
+    printf 'StartIcon=packaged\nBackgroundColor=#111111\n' > "$bt/smechdesktop/xdg/smechdesktop-branding.conf"
+    printf 'BackgroundColor=#333333\n' > "$bt/etc/smechdesktop-branding.conf"
+    got=$(XDG_CONFIG_HOME=/nonexistent XDG_CONFIG_DIRS="$bt/smechdesktop/xdg:$bt/etc" sh libexec/smechdesktop-brand BackgroundColor)
+    check "branding: the admin/flavor directory overrides the packaged one" test "$got" = '#333333'
+    got=$(XDG_CONFIG_HOME=/nonexistent XDG_CONFIG_DIRS="$bt/smechdesktop/xdg:$bt/etc" sh libexec/smechdesktop-brand StartIcon)
+    check "branding: keys the flavor leaves out keep the packaged value" test "$got" = packaged
+    rm -rf "$bt"
     check "SmechBar autostart entry is present" grep -qx 'Exec=smechbar' config/xdg/autostart/smechdesktop-smechbar.desktop
     check "start menu autostart entry is present" grep -qx 'Exec=winbar-wl' config/xdg/autostart/smechdesktop-startmenu.desktop
     check "kwinrc has no [ModifierOnlyShortcuts] (KWin 6 ignores it; the start menu program registers Meta itself)" bash -c '! grep -q ModifierOnlyShortcuts config/xdg/kwinrc'
