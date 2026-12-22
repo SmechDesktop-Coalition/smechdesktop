@@ -47,6 +47,9 @@ check "the desktop is running" pgrep -f smechdesktop-desktop
 if [ "${SCREENS:-1}" = 2 ]; then
     # sway puts the two output windows side by side; sample one point on each.
     both() { [ "$(pixel "$1" 300 300)" = "$(pixel "$1" 1100 300)" ] && pixel "$1" 300 300 | grep -q "$2"; }
+    # KWin keeps the old positions when the host resizes the two windows, so place the outputs side by side.
+    . "$OUT/env"; WAYLAND_DISPLAY=wayland-0 kscreen-doctor output.1.position.0,0 output.2.position.796,0 > "$OUT/kd.log" 2>&1
+    sleep 3; rig_shot "$OUT/start.png"
     check "both screens show the wallpaper" both "$OUT/start.png" '(0,170,68)'
     . "$OUT/env"
     gdbus call --session --dest org.smechdesktop.Desktop --object-path /org/smechdesktop/Desktop \
