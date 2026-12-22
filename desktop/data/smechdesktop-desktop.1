@@ -1,0 +1,36 @@
+.\" SPDX-License-Identifier: GPL-3.0-or-later
+.\" SPDX-FileCopyrightText: 2026 Smech <andreiionutstefan.smech@gmail.com>, <smech@smech.xyz>
+.TH SMECHDESKTOP-DESKTOP 1 "December 2026" "smechdesktop 0.2.0" "SmechDesktop"
+.SH NAME
+smechdesktop\-desktop \- wallpaper and desktop menu of SmechDesktop
+.SH SYNOPSIS
+.B smechdesktop\-desktop
+[\fB\-\-self\-test\fR]
+.SH DESCRIPTION
+Draws the background of every output on the layer-shell background layer and shows a menu on right-click.
+The session starts it through XDG autostart. Only one instance runs per session.
+.SH OPTIONS
+.TP
+.B \-\-self\-test
+Load the window and exit; used by the package tests.
+.SH CONFIGURATION
+Keys in
+.IR smechdesktop-branding.conf ,
+looked up in the user's configuration directory and then in
+.IR XDG_CONFIG_DIRS :
+.BR Wallpaper " (absolute path of an image), " BackgroundColor " and " WallpaperMode
+(fill, fit, center, stretch or tile). The file is reloaded when it changes.
+.SH ENVIRONMENT
+.TP
+.BR SMECHDESKTOP_WALLPAPER ", " SMECHDESKTOP_BG_COLOR
+Override the configured image or color.
+.SH "D-BUS"
+Name
+.BR org.smechdesktop.Desktop ,
+object
+.IR /org/smechdesktop/Desktop ,
+methods
+.BR reload " and " setWallpaper .
+.SH SEE ALSO
+.BR smechdesktop\-session (1),
+.BR smechdesktop\-settings (1)

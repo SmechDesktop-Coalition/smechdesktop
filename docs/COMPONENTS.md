@@ -9,7 +9,7 @@ All names below exist as packages in Debian forky/sid and Ubuntu 26.04 ("resolut
 |---|---|---|---|
 | Compositor, window manager, decorations, desktop switching | `kwin_wayland` | `kwin-smechdesktop` (6.6.x, private prefix) | Started through `kwin_wayland_wrapper`, as Plasma's own unit does. Falls back to the system `kwin-wayland` when the private build is absent. |
 | Global shortcuts | `kglobalacceld` | `kglobalacceld` | D-Bus activated by KWin. Defaults in `config/xdg/kglobalshortcutsrc`. |
-| Wallpaper | `swaybg` on the layer-shell background layer | `swaybg` (Recommends) | KWin implements `zwlr_layer_shell_v1`. |
+| Wallpaper, desktop right-click menu | `smechdesktop-desktop` (Qt Quick on the layer-shell background layer) | `smechdesktop-desktop` | KWin implements `zwlr_layer_shell_v1`. |
 | Taskbar, tray | SmechBar (Wayland front end of the Winbar fork) | `smechbar` | Pinned apps, window lists, system tray, network, volume, battery, Bluetooth, notification panel, clock. See `winbar-wayland/PLAN.md`. |
 | Start menu, search, settings | Winbar port | not ported yet | Winbar's own menus are still X11 only; the start button runs the launcher. |
 | Application launcher | `fuzzel` (or `krunner`/`wofi`) via `smechdesktop-launcher` | `fuzzel` (Recommends) | Bound to Meta+Space. |

@@ -5,23 +5,25 @@ export DEB_BUILD_MAINT_OPTIONS = hardening=+all
 %:
 	dh $@
 
-# The session packages are scripts and configuration (nothing to compile); only the settings app is built.
+# The session packages are scripts and configuration; the desktop and the settings app are compiled.
+APPS = settings desktop
+
 override_dh_auto_configure:
-	dh_auto_configure --sourcedirectory=settings --buildsystem=cmake
+	set -e; for a in $(APPS); do dh_auto_configure --sourcedirectory=$$a --builddirectory=obj-$$a --buildsystem=cmake; done
 
 override_dh_auto_build:
-	dh_auto_build --sourcedirectory=settings --buildsystem=cmake
+	set -e; for a in $(APPS); do dh_auto_build --sourcedirectory=$$a --builddirectory=obj-$$a --buildsystem=cmake; done
 
 override_dh_auto_clean:
-	dh_auto_clean --sourcedirectory=settings --buildsystem=cmake
+	set -e; for a in $(APPS); do dh_auto_clean --sourcedirectory=$$a --builddirectory=obj-$$a --buildsystem=cmake; done
 
 override_dh_auto_install:
 	$(MAKE) install DESTDIR=$(CURDIR)/debian/smechdesktop-generic PREFIX=/usr
 	$(MAKE) install-branding DESTDIR=$(CURDIR)/debian/smechdesktop-branded PREFIX=/usr
-	dh_auto_install --sourcedirectory=settings --buildsystem=cmake --destdir=debian/smechdesktop-settings
+	set -e; for a in $(APPS); do dh_auto_install --sourcedirectory=$$a --builddirectory=obj-$$a --buildsystem=cmake --destdir=debian/smechdesktop-$$a; done
 
 override_dh_auto_test:
 ifeq (,$(filter nocheck,$(DEB_BUILD_OPTIONS)))
 	bash tests/verify.sh static
-	dh_auto_test --sourcedirectory=settings --buildsystem=cmake
+	set -e; for a in $(APPS); do dh_auto_test --sourcedirectory=$$a --builddirectory=obj-$$a --buildsystem=cmake; done
 endif

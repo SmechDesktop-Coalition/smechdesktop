@@ -21,12 +21,13 @@ check() { local d=$1; shift; if "$@" >/dev/null 2>&1; then ok "$d"; else bad "$d
 
 static_checks() {
     for f in session/smechdesktop.desktop bin/smechdesktop-session libexec/smechdesktop-autostart \
-             libexec/smechdesktop-launcher libexec/smechdesktop-polkit-agent libexec/smechdesktop-wallpaper libexec/smechdesktop-brand \
+             libexec/smechdesktop-launcher libexec/smechdesktop-polkit-agent libexec/smechdesktop-brand \
              portals/smechdesktop-portals.conf config/xdg/kwinrc config/xdg/kglobalshortcutsrc \
              winbar-wayland/PLAN.md winbar-wayland/LICENSES.md winbar-wayland/CMakeLists.txt; do
         check "file exists: $f" test -f "$f"
     done
 
+    check "desktop (wallpaper) autostart entry is present" grep -qx 'Exec=smechdesktop-desktop' config/xdg/autostart/smechdesktop-desktop.desktop
     # Flavor defaults: /etc/xdg (any dir that is not the packaged one) beats the packaged branding.
     bt=$(mktemp -d); mkdir -p "$bt/smechdesktop/xdg" "$bt/etc"
     printf 'StartIcon=packaged\nBackgroundColor=#111111\n' > "$bt/smechdesktop/xdg/smechdesktop-branding.conf"

@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=SmechDesktop Desktop
+Comment=Wallpaper and desktop menu
+Exec=smechdesktop-desktop
+TryExec=smechdesktop-desktop
+OnlyShowIn=SmechDesktop;
+NoDisplay=true

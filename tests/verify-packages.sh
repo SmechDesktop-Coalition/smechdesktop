@@ -55,6 +55,16 @@ else
     bad "missing smechdesktop-settings .deb in $dir"
 fi
 
+D=$(ls "$dir"/smechdesktop-desktop_*.deb 2>/dev/null | head -1)
+if [ -n "$D" ]; then
+    ok "built: $(basename "$D")"
+    list "$D" | grep -q 'usr/bin/smechdesktop-desktop$' && ok "desktop ships its program" || bad "desktop is missing /usr/bin/smechdesktop-desktop"
+    dep "$G" | grep -q 'smechdesktop-desktop' && ok "generic depends on the desktop" || bad "generic does not depend on smechdesktop-desktop"
+    dep "$G" | grep -q 'swaybg' && bad "generic still depends on swaybg" || ok "generic no longer depends on swaybg"
+else
+    bad "missing smechdesktop-desktop .deb in $dir"
+fi
+
 t=$(mktemp -d); dpkg-deb -x "$G" "$t/g"; dpkg-deb -x "$B" "$t/b"
 brand="$t/g/usr/libexec/smechdesktop/smechdesktop-brand"; gx="$t/g/usr/share/smechdesktop/xdg"; bx="$t/b/usr/share/smechdesktop/xdg"
 v=$(env XDG_CONFIG_HOME=/nonexistent XDG_CONFIG_DIRS="$gx" "$brand" StartIcon start-here)

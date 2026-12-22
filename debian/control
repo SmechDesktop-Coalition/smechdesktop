@@ -5,6 +5,8 @@ Build-Depends:
  debhelper-compat (= 13),
  cmake,
  desktop-file-utils <!nocheck>,
+ liblayershellqtinterface-dev,
+ qml6-module-qtquick-dialogs <!nocheck>,
  qml6-module-org-kde-desktop <!nocheck>,
  qml6-module-org-kde-kirigami <!nocheck>,
  qml6-module-qtquick <!nocheck>,
@@ -36,7 +38,7 @@ Depends:
  plasma-integration,
  polkit-kde-agent-1,
  smechbar (>= 0.1.0),
- swaybg,
+ smechdesktop-desktop (>= ${source:Version}),
  swayidle,
  xdg-desktop-portal,
  xdg-desktop-portal-gtk,
@@ -74,6 +76,27 @@ Description: SmechDesktop with Smech branding, the full experience
  mascot as the taskbar start-button icon and sets the background color.
  .
  Install this package to get the actual SmechDesktop experience.
+
+Package: smechdesktop-desktop
+Architecture: any
+Depends:
+ qml6-module-qtquick,
+ qml6-module-qtquick-controls,
+ qml6-module-qtquick-dialogs,
+ qml6-module-qtquick-templates,
+ qml6-module-qtquick-window,
+ ${misc:Depends},
+ ${shlibs:Depends},
+Recommends:
+ smechdesktop-settings,
+Description: wallpaper and desktop menu for SmechDesktop
+ Draws the desktop background on every output as a layer-shell surface and
+ offers the desktop's right-click menu: new folder or text file, open a
+ terminal, change the wallpaper and how it fits, and open the display and
+ general settings.
+ .
+ The wallpaper is read from smechdesktop-branding.conf and reloaded when that
+ file changes. A small D-Bus interface can set it from other programs.
 
 Package: smechdesktop-settings
 Architecture: any

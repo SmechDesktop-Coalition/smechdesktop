@@ -5,6 +5,8 @@ smechdesktop (0.2.0) UNRELEASED; urgency=medium
     kwin-wayland pinned to the 6.6 series.  The session starts it when it is
     present and falls back to the system KWin; the private Qt, QML and data
     paths are given to KWin only.
+  * New package smechdesktop-desktop: our own wallpaper engine and desktop
+    right-click menu, on every output.  It replaces swaybg.
   * New package smechdesktop-settings: a Qt 6 and Kirigami settings app
     (Taskbar, Appearance, Windows, Fonts, Input, Applications, Session and
     System pages), with a manual page.

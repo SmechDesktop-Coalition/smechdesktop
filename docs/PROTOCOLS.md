@@ -6,7 +6,7 @@ Read from the KWin 6.6.7 source (`src/wayland/CMakeLists.txt`, `src/wayland_serv
 
 ## Present (a plain client may use them)
 
-- `zwlr_layer_shell_v1`: panels, wallpaper, launchers, notification popups (this is what `swaybg`, `fuzzel`, `mako` use).
+- `zwlr_layer_shell_v1`: panels, wallpaper, launchers, notification popups (this is what `smechdesktop-desktop`, `fuzzel`, `mako` use).
 - `xdg_wm_base`, `zxdg_decoration_manager_v1`, `xdg_activation_v1`, `xdg_toplevel_icon_v1`, `xdg_toplevel_drag_v1`,
   `wp_fractional_scale_manager_v1`, `wp_viewporter`, `wp_cursor_shape_manager_v1`, `wp_security_context_manager_v1`.
 - `ext_idle_notifier_v1` and `zwp_idle_inhibit_manager_v1` (idle handling), `ext_data_control_manager_v1` (clipboard managers).
