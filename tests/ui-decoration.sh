@@ -36,16 +36,19 @@ shortcut() {
 }
 shortcut "Window Maximize"
 rig_shot "$OUT/max.png"
-# Maximized, the three buttons are 46 wide at the right edge of the title bar: close, maximize, minimize.
-CLOSE_X=1575 MAX_X=1529 MIN_X=1483 Y=41
+# Maximized, the three buttons are 32x32 squares at the right edge of the title bar: close, maximize, minimize.
+CLOSE_X=1582 MAX_X=1550 MIN_X=1518 Y=41
 say "abs $CLOSE_X $Y" 2; rig_shot "$OUT/hover.png"
-red() { pixel "$OUT/hover.png" $((CLOSE_X - 14)) $Y | grep -q '(229,72,77)'; }
+red() { pixel "$OUT/hover.png" $((CLOSE_X - 12)) $Y | grep -q '(229,72,77)'; }
 check "close turns red under the pointer" red
 for b in $MIN_X $MAX_X; do
     say "abs $b $Y" 1; rig_shot "$OUT/hover-$b.png"
-    check "button at x=$b turns white under the pointer" bash -c "convert '$OUT/hover-$b.png' -format '%[pixel:p{$((b - 14)),$Y}]' info: | grep -qE 'white|\(255,255,255\)'"
+    check "button at x=$b turns white under the pointer" bash -c "convert '$OUT/hover-$b.png' -format '%[pixel:p{$((b - 12)),$Y}]' info: | grep -qE 'white|\(255,255,255\)'"
 done
 say "abs $CLOSE_X $Y" 1
+# Sharp corners: the pixel just inside the square's corner carries the highlight (a rounded one would not).
+rig_shot "$OUT/hover.png"
+check "the close highlight is a sharp square" bash -c "convert '$OUT/hover.png' -format '%[pixel:p{$((CLOSE_X - 15)),$((Y - 15))}]' info: | grep -q '(229,72,77)'"
 # A button is there when its 14x14 center differs from the empty title bar beside it.
 drawn() { [ "$(convert "$1" -crop "14x14+$(($2 - 7))+$((Y - 7))" +repage -format '%k' info:)" -gt 1 ]; }
 for f in max hover; do

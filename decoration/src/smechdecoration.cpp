@@ -23,7 +23,7 @@ using KDecoration3::DecorationButtonType;
 namespace
 {
 constexpr qreal kTitleHeight = 34;
-constexpr qreal kButtonWidth = 46;
+constexpr qreal kButtonSide = 32; // buttons are squares, above the 2 px accent line
 constexpr qreal kRadius = 10;
 constexpr int kShadow = 28;
 
@@ -63,7 +63,7 @@ public:
     SmechButton(DecorationButtonType type, KDecoration3::Decoration *decoration, QObject *parent)
         : DecorationButton(type, decoration, parent)
     {
-        setGeometry(QRectF(0, 0, kButtonWidth, kTitleHeight));
+        setGeometry(QRectF(0, 0, kButtonSide, kTitleHeight));
         connect(this, &DecorationButton::hoveredChanged, this, [this] { update(); });
     }
 
@@ -79,7 +79,7 @@ public:
         const auto *w = decoration()->window();
         const bool active = w->isActive();
         QColor ink = w->color(active ? ColorGroup::Active : ColorGroup::Inactive, ColorRole::Foreground);
-        const QRectF r = geometry();
+        const QRectF square(geometry().x(), geometry().y(), kButtonSide, kButtonSide);
         p->save();
         p->setRenderHint(QPainter::Antialiasing);
         if (isHovered() || isPressed() || (isChecked() && type() != DecorationButtonType::Maximize)) {
@@ -90,15 +90,21 @@ public:
                 fill = fill.darker(118);
             ink = close ? Qt::white : Qt::black;
             // A thin edge keeps the white highlight visible on a light title bar.
-            p->setPen(close ? QPen(Qt::NoPen) : QPen(QColor(0, 0, 0, 60), 1));
-            p->setBrush(fill);
-            p->drawRoundedRect(r.adjusted(3, 4, -3, -4), 6, 6);
+            // A sharp square, as on Windows; the thin edge keeps the white one visible on a light title bar.
+            p->setRenderHint(QPainter::Antialiasing, false);
+            p->fillRect(square, fill);
+            if (!close) {
+                p->setPen(QPen(QColor(0, 0, 0, 60), 1));
+                p->setBrush(Qt::NoBrush);
+                p->drawRect(square.adjusted(0.5, 0.5, -0.5, -0.5));
+            }
+            p->setRenderHint(QPainter::Antialiasing, true);
         }
         QPen pen(ink, 1.4);
         pen.setCapStyle(Qt::RoundCap);
         p->setPen(pen);
         p->setBrush(Qt::NoBrush);
-        const QPointF c = r.center();
+        const QPointF c = square.center();
         switch (type()) {
         case DecorationButtonType::Close:
             p->drawLine(c + QPointF(-5, -5), c + QPointF(5, 5));
@@ -204,8 +210,9 @@ private:
         setShadow(maximized ? nullptr : windowShadow());
         m_left->setSpacing(0);
         m_right->setSpacing(0);
-        m_left->setPos(QPointF(maximized ? 0 : 4, 0));
-        m_right->setPos(QPointF(w->width() - m_right->geometry().width() - (maximized ? 0 : 4), 0));
+        // Inset by the corner radius, so the rounded window corner never cuts into a square.
+        m_left->setPos(QPointF(maximized ? 0 : kRadius, 0));
+        m_right->setPos(QPointF(w->width() - m_right->geometry().width() - (maximized ? 0 : kRadius), 0));
         update();
     }
 
