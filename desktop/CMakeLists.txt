@@ -12,12 +12,12 @@ qt_standard_project_setup(REQUIRES 6.5)
 include(GNUInstallDirs)
 
 set(SETTINGS_SRC ${CMAKE_CURRENT_SOURCE_DIR}/../settings/src)
-add_library(desktopcore STATIC src/DesktopBackend.cpp ${SETTINGS_SRC}/ConfigFile.cpp)
+add_library(desktopcore STATIC src/DesktopBackend.cpp src/DesktopModel.cpp ${SETTINGS_SRC}/ConfigFile.cpp)
 target_include_directories(desktopcore PUBLIC src ${SETTINGS_SRC})
 target_link_libraries(desktopcore PUBLIC Qt6::Core Qt6::Gui)
 
 qt_add_executable(smechdesktop-desktop src/main.cpp)
-qt_add_qml_module(smechdesktop-desktop URI SmechDesktop.Desktop VERSION 1.0 QML_FILES qml/Desktop.qml)
+qt_add_qml_module(smechdesktop-desktop URI SmechDesktop.Desktop VERSION 1.0 QML_FILES qml/Desktop.qml qml/DesktopIcons.qml)
 target_link_libraries(smechdesktop-desktop PRIVATE desktopcore Qt6::Qml Qt6::Quick Qt6::QuickControls2 Qt6::DBus
                       LayerShellQt::Interface)
 
@@ -28,6 +28,9 @@ enable_testing()
 qt_add_executable(tst_desktop tests/tst_desktop.cpp)
 target_link_libraries(tst_desktop PRIVATE desktopcore Qt6::Test)
 add_test(NAME desktop-logic COMMAND tst_desktop)
+qt_add_executable(tst_icons tests/tst_icons.cpp)
+target_link_libraries(tst_icons PRIVATE desktopcore Qt6::Test)
+add_test(NAME desktop-icons COMMAND tst_icons)
 add_test(NAME desktop-qml-loads COMMAND smechdesktop-desktop --self-test)
-set_tests_properties(desktop-logic desktop-qml-loads PROPERTIES ENVIRONMENT
+set_tests_properties(desktop-logic desktop-icons desktop-qml-loads PROPERTIES ENVIRONMENT
                      "QT_QPA_PLATFORM=offscreen;XDG_CONFIG_HOME=${CMAKE_BINARY_DIR}/test-config")

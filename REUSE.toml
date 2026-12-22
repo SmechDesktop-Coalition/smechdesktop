@@ -18,6 +18,12 @@ SPDX-FileCopyrightText = "2026 Smech <andreiionutstefan.smech@gmail.com>, <smech
 SPDX-License-Identifier = "CC-BY-SA-4.0"
 
 [[annotations]]
+path = "branding/smech/icons/hicolor/scalable/places/smechdesktop-folder.svg"
+precedence = "override"
+SPDX-FileCopyrightText = ["KDE Visual Design Group and Breeze contributors", "2026 Smech <andreiionutstefan.smech@gmail.com>, <smech@smech.xyz>"]
+SPDX-License-Identifier = "LGPL-3.0-or-later"
+
+[[annotations]]
 path = "branding/smech/wallpapers/**"
 precedence = "override"
 SPDX-FileCopyrightText = "2026 Smech <andreiionutstefan.smech@gmail.com>, <smech@smech.xyz>"

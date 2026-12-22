@@ -7,6 +7,8 @@ smechdesktop (0.2.0) UNRELEASED; urgency=medium
     paths are given to KWin only.
   * New package smechdesktop-decoration: our own window title bar, now the
     default.  GTK apps that draw their own get the same button order.
+  * Desktop icons: select, drag to move, rename, move to Trash, open; our
+    folder icon, derived from Breeze's.
   * New package smechdesktop-desktop: our own wallpaper engine and desktop
     right-click menu, on every output.  It replaces swaybg.
   * New package smechdesktop-settings: a Qt 6 and Kirigami settings app

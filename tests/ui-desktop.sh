@@ -98,5 +98,17 @@ say "abs 500 300" 1; say "rclick" 2
 say "abs 547 342" 1; say "click" 2                        # New text file
 check "New text file creates a file" test -f "$SMECHDESKTOP_DESKTOP_DIR/New file.txt"
 
+# Icons: cell (0,0) is centered at host (58,85), cells are 96x104.  Home first, then "New folder" (folders first).
+L=$XDG_CONFIG_HOME/smechdesktop-desktop-layout.json
+cell() { python3 -c 'import json,sys; c=json.load(open(sys.argv[1])).get(sys.argv[2]); print("%d,%d" % tuple(c) if c else "-")' "$L" "$1"; }
+say "abs 900 100" 1; rig_shot "$OUT/icons.png"
+say "abs 58 189" 1; say "down" 0.3; say "abs 200 189" 0.3; say "abs 442 189" 0.5; say "up" 2
+check "dragging an icon saves its new cell" test "$(cell 'New folder')" = "4,1"
+rig_shot "$OUT/dragged.png"
+say "abs 442 189" 1; say "rclick" 2; rig_shot "$OUT/icon-menu.png"
+say "abs 483 262" 1; say "click" 3                        # Move to Trash
+check "Move to Trash removes the folder" test ! -e "$SMECHDESKTOP_DESKTOP_DIR/New folder"
+rig_shot "$OUT/trashed.png"
+
 pkill -f smechdesktop-desktop; pkill -f /usr/bin/kwin_wayland; pkill -x sway; pkill -x vptr
 finish

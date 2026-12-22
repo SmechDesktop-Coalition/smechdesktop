@@ -14,6 +14,12 @@ Files: debian/*
 Copyright: 2026 Smech <andreiionutstefan.smech@gmail.com>, <smech@smech.xyz>
 License: GPL-3+
 
+Files: branding/smech/icons/hicolor/scalable/places/smechdesktop-folder.svg
+Copyright: KDE Visual Design Group and Breeze contributors
+ 2026 Smech <andreiionutstefan.smech@gmail.com>, <smech@smech.xyz>
+License: LGPL-3+
+Comment: Derived from places/64/folder.svg of the Breeze icon theme (package kf6-breeze-icon-theme).
+
 Files: branding/smech/color-schemes/SmechDesktop.colors
  branding/smech/xdg/kdeglobals
 Copyright: Andrew Lake <jamboarder@gmail.com>
@@ -512,3 +518,10 @@ License: LGPL-2+
  .
  On Debian systems, the complete text of the GNU Library General Public License version 2 can be
  found in "/usr/share/common-licenses/LGPL-2".
+
+License: LGPL-3+
+ This library is free software; you can redistribute it and/or modify it under the terms of the GNU Lesser General
+ Public License as published by the Free Software Foundation; either version 3 of the License, or (at your option)
+ any later version.
+ .
+ On Debian systems the text of the license is in /usr/share/common-licenses/LGPL-3.

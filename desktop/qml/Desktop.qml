@@ -20,11 +20,39 @@ Rectangle {
                 : Image.PreserveAspectCrop
     }
 
+    // Below the icons: right-click for the desktop menu, drag for a selection rectangle.
     MouseArea {
         anchors.fill: parent
-        acceptedButtons: Qt.RightButton
+        acceptedButtons: Qt.LeftButton | Qt.RightButton
         cursorShape: Qt.ArrowCursor
-        onClicked: menu.popup()
+        property point from
+        onPressed: event => {
+            icons.clear()
+            icons.forceActiveFocus()
+            if (event.button === Qt.RightButton) { menu.popup(); return }
+            from = Qt.point(event.x, event.y)
+            band.x = event.x; band.y = event.y; band.width = 0; band.height = 0
+        }
+        onPositionChanged: event => {
+            if (!(pressedButtons & Qt.LeftButton)) return
+            band.x = Math.min(from.x, event.x); band.y = Math.min(from.y, event.y)
+            band.width = Math.abs(event.x - from.x); band.height = Math.abs(event.y - from.y)
+            icons.selectRect(Qt.rect(band.x - icons.x, band.y - icons.y, band.width, band.height))
+        }
+        onReleased: { band.width = 0; band.height = 0 }
+    }
+
+    DesktopIcons {
+        id: icons
+        visible: showIcons
+        anchors { fill: parent; margins: 8; bottomMargin: 64 } // the surface also lies under the taskbar
+    }
+
+    Rectangle {
+        id: band
+        visible: width > 0 && height > 0
+        color: Qt.rgba(1, 1, 1, 0.12)
+        border.color: Qt.rgba(1, 1, 1, 0.5)
     }
 
     Menu {

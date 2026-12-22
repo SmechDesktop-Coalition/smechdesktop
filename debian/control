@@ -102,6 +102,8 @@ Depends:
  qml6-module-qtquick-dialogs,
  qml6-module-qtquick-templates,
  qml6-module-qtquick-window,
+ qt6-svg-plugins,
+ libglib2.0-bin,
  ${misc:Depends},
  ${shlibs:Depends},
 Recommends:

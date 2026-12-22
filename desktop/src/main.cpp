@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // SPDX-FileCopyrightText: 2026 Smech <andreiionutstefan.smech@gmail.com>, <smech@smech.xyz>
 #include "DesktopBackend.h"
+#include "DesktopModel.h"
 
 #include <LayerShellQt/window.h>
 
@@ -8,19 +9,44 @@
 #include <QDBusConnection>
 #include <QGuiApplication>
 #include <QHash>
+#include <QIcon>
+#include <QQmlEngine>
+#include <QQuickImageProvider>
+#include <QUrl>
 #include <QQmlContext>
 #include <QQuickStyle>
 #include <QQuickView>
 #include <QScreen>
 
-// One background-layer window per output.
-static QQuickView *makeView(QScreen *screen, DesktopBackend *backend)
+// image://icon/<name or absolute path>, from the icon theme.
+class IconProvider : public QQuickImageProvider
+{
+public:
+    IconProvider() : QQuickImageProvider(QQuickImageProvider::Pixmap) {}
+    QPixmap requestPixmap(const QString &id, QSize *size, const QSize &requested) override
+    {
+        const QString name = QUrl::fromPercentEncoding(id.toUtf8());
+        QIcon icon = name.startsWith(QLatin1Char('/')) ? QIcon(name) : QIcon::fromTheme(name);
+        if (icon.isNull()) // our folder without the branding package, or a launcher naming an unknown icon
+            icon = QIcon::fromTheme(name.contains(QLatin1String("folder")) ? QStringLiteral("folder") : QStringLiteral("text-x-generic"));
+        const QPixmap pixmap = icon.pixmap(requested.isValid() ? requested : QSize(64, 64));
+        if (size)
+            *size = pixmap.size();
+        return pixmap;
+    }
+};
+
+// One background-layer window per output; the icons are on the primary one.
+static QQuickView *makeView(QScreen *screen, DesktopBackend *backend, DesktopModel *files)
 {
     auto *view = new QQuickView;
     view->setScreen(screen);
     view->setResizeMode(QQuickView::SizeRootObjectToView);
     view->setColor(backend->color());
     view->rootContext()->setContextProperty(QStringLiteral("desktop"), backend);
+    view->rootContext()->setContextProperty(QStringLiteral("files"), files);
+    view->rootContext()->setContextProperty(QStringLiteral("showIcons"), screen == QGuiApplication::primaryScreen());
+    view->engine()->addImageProvider(QStringLiteral("icon"), new IconProvider);
     view->loadFromModule("SmechDesktop.Desktop", "Desktop");
 
     if (QGuiApplication::platformName().startsWith(QLatin1String("wayland"))) {
@@ -54,8 +80,9 @@ int main(int argc, char *argv[])
     parser.process(app);
 
     DesktopBackend backend;
+    DesktopModel files(DesktopBackend::desktopDir(), DesktopBackend::userConfigPath().replace(QStringLiteral("branding.conf"), QStringLiteral("desktop-layout.json")));
     if (parser.isSet(selfTest)) {
-        QScopedPointer<QQuickView> view(makeView(app.primaryScreen(), &backend));
+        QScopedPointer<QQuickView> view(makeView(app.primaryScreen(), &backend, &files));
         return view->status() == QQuickView::Ready && view->rootObject() ? 0 : 1;
     }
 
@@ -70,7 +97,7 @@ int main(int argc, char *argv[])
     }
 
     QHash<QScreen *, QQuickView *> views;
-    const auto add = [&](QScreen *s) { views.insert(s, makeView(s, &backend)); };
+    const auto add = [&](QScreen *s) { views.insert(s, makeView(s, &backend, &files)); };
     for (QScreen *s : app.screens())
         add(s);
     QObject::connect(&app, &QGuiApplication::screenAdded, &app, add);
