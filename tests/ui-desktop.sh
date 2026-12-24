@@ -106,7 +106,7 @@ say "abs 58 189" 1; say "down" 0.3; say "abs 200 189" 0.3; say "abs 442 189" 0.5
 check "dragging an icon saves its new cell" test "$(cell 'New folder')" = "4,1"
 rig_shot "$OUT/dragged.png"
 say "abs 442 189" 1; say "rclick" 2; rig_shot "$OUT/icon-menu.png"
-say "abs 483 262" 1; say "click" 3                        # Move to Trash
+say "abs 505 283" 1; say "click" 3                        # Move to Trash
 check "Move to Trash removes the folder" test ! -e "$SMECHDESKTOP_DESKTOP_DIR/New folder"
 rig_shot "$OUT/trashed.png"
 

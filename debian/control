@@ -99,6 +99,7 @@ Description: window title bar of SmechDesktop
 Package: smechdesktop-desktop
 Architecture: any
 Depends:
+ qml6-module-org-kde-kirigami,
  qml6-module-qtquick,
  qml6-module-qtquick-controls,
  qml6-module-qtquick-dialogs,
@@ -161,7 +162,8 @@ Description: Settings app for SmechDesktop and SmechBar
  theme, wallpaper), Windows (title-bar buttons, border, focus, virtual
  desktops, blur), Fonts, Input (keyboard layouts, cursor), Applications
  (default apps, startup entries), Session (screen lock, notifications,
- formats), Display (monitors: mode, scale, rotation, layout) and System (read-only facts about the machine and the session). It
+ formats), Display (monitors: mode, scale, rotation, layout) and System
+ (read-only facts about the machine and the session). It
  edits only files in the user's own configuration directory, keeps every key it
  does not manage, and writes atomically. Changes are applied with
  an Apply button, which restarts the bar or reloads KWin when needed.

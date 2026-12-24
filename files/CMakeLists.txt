@@ -10,14 +10,15 @@ find_package(Qt6 6.5 REQUIRED COMPONENTS Core Gui Widgets Qml Quick QuickControl
 find_package(KF6KIO REQUIRED)
 qt_standard_project_setup(REQUIRES 6.5)
 include(GNUInstallDirs)
+add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/../ui ${CMAKE_CURRENT_BINARY_DIR}/ui)
 
 add_library(filescore STATIC src/FilesModel.cpp)
 target_include_directories(filescore PUBLIC src)
 target_link_libraries(filescore PUBLIC Qt6::Core Qt6::Gui Qt6::Widgets KF6::KIOCore KF6::KIOGui KF6::KIOWidgets)
 
 qt_add_executable(smechdesktop-files src/main.cpp)
-qt_add_qml_module(smechdesktop-files URI SmechDesktop.Files VERSION 1.0 QML_FILES qml/Main.qml qml/ToolIcon.qml)
-target_link_libraries(smechdesktop-files PRIVATE filescore Qt6::Qml Qt6::Quick Qt6::QuickControls2)
+qt_add_qml_module(smechdesktop-files URI SmechDesktop.Files VERSION 1.0 QML_FILES qml/Main.qml)
+target_link_libraries(smechdesktop-files PRIVATE smechuiplugin filescore Qt6::Qml Qt6::Quick Qt6::QuickControls2)
 
 install(TARGETS smechdesktop-files RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
 install(FILES data/smechdesktop-files.1 DESTINATION ${CMAKE_INSTALL_MANDIR}/man1)

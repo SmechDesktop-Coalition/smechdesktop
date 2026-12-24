@@ -3,6 +3,7 @@
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Dialogs
+import SmechUI
 
 Rectangle {
     id: root
@@ -55,24 +56,24 @@ Rectangle {
         border.color: Qt.rgba(1, 1, 1, 0.5)
     }
 
-    Menu {
+    SMenu {
         id: menu
-        MenuItem { text: qsTr("New folder"); onTriggered: desktop.newFolder() }
-        MenuItem { text: qsTr("New text file"); onTriggered: desktop.newTextFile() }
-        MenuItem { text: qsTr("Open terminal here"); onTriggered: desktop.openTerminal() }
-        MenuSeparator {}
-        MenuItem { text: qsTr("Change wallpaper…"); onTriggered: picker.open() }
-        Menu {
+        SMenuItem { text: qsTr("New folder"); onTriggered: desktop.newFolder() }
+        SMenuItem { text: qsTr("New text file"); onTriggered: desktop.newTextFile() }
+        SMenuItem { text: qsTr("Open terminal here"); onTriggered: desktop.openTerminal() }
+        SMenuSeparator {}
+        SMenuItem { text: qsTr("Change wallpaper…"); onTriggered: picker.open() }
+        SMenu {
             title: qsTr("Wallpaper fit")
-            MenuItem { text: qsTr("Fill"); checkable: true; checked: desktop.mode === "fill"; onTriggered: desktop.setMode("fill") }
-            MenuItem { text: qsTr("Fit"); checkable: true; checked: desktop.mode === "fit"; onTriggered: desktop.setMode("fit") }
-            MenuItem { text: qsTr("Center"); checkable: true; checked: desktop.mode === "center"; onTriggered: desktop.setMode("center") }
-            MenuItem { text: qsTr("Stretch"); checkable: true; checked: desktop.mode === "stretch"; onTriggered: desktop.setMode("stretch") }
-            MenuItem { text: qsTr("Tile"); checkable: true; checked: desktop.mode === "tile"; onTriggered: desktop.setMode("tile") }
+            SMenuItem { text: qsTr("Fill"); checkable: true; checked: desktop.mode === "fill"; onTriggered: desktop.setMode("fill") }
+            SMenuItem { text: qsTr("Fit"); checkable: true; checked: desktop.mode === "fit"; onTriggered: desktop.setMode("fit") }
+            SMenuItem { text: qsTr("Center"); checkable: true; checked: desktop.mode === "center"; onTriggered: desktop.setMode("center") }
+            SMenuItem { text: qsTr("Stretch"); checkable: true; checked: desktop.mode === "stretch"; onTriggered: desktop.setMode("stretch") }
+            SMenuItem { text: qsTr("Tile"); checkable: true; checked: desktop.mode === "tile"; onTriggered: desktop.setMode("tile") }
         }
-        MenuSeparator {}
-        MenuItem { text: qsTr("Display settings"); onTriggered: desktop.openSettings("display") }
-        MenuItem { text: qsTr("Settings"); onTriggered: desktop.openSettings("") }
+        SMenuSeparator {}
+        SMenuItem { text: qsTr("Display settings"); onTriggered: desktop.openSettings("display") }
+        SMenuItem { text: qsTr("Settings"); onTriggered: desktop.openSettings("") }
     }
 
     FileDialog {

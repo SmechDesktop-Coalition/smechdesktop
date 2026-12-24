@@ -10,6 +10,9 @@
 #include <QQmlContext>
 #include <QQuickImageProvider>
 #include <QQuickStyle>
+#include <QtQml/qqmlextensionplugin.h>
+
+Q_IMPORT_QML_PLUGIN(SmechUIPlugin)
 
 // image://icon/<name>, from the icon theme.
 class IconProvider : public QQuickImageProvider

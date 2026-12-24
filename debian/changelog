@@ -17,6 +17,9 @@ smechdesktop (0.2.0) UNRELEASED; urgency=medium
     Recommended by smechdesktop-generic.  It depends on qt6-svg-plugins:
     without it Qt cannot draw the Breeze icons, which are SVG files.  It has
     its own icon (three sliders on the SmechDesktop navy tile).
+  * SmechUI, one shared look for the desktop, the file manager and Settings:
+    rounded cards and menus, sharp highlights, colors from the KDE color
+    scheme.  smechdesktop-desktop now depends on Kirigami.
   * Correct the license records: SmechDesktop.colors and kdeglobals are
     derived from Breeze Dark and stay LGPL-2.0-or-later (they were listed as
     GPL-3+).

@@ -9,6 +9,7 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 find_package(Qt6 6.5 REQUIRED COMPONENTS Core Gui Qml Quick QuickControls2 DBus Test)
 qt_standard_project_setup(REQUIRES 6.5)
 include(GNUInstallDirs)
+add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/../ui ${CMAKE_CURRENT_BINARY_DIR}/ui)
 
 # The logic (file editor, validation, apply) as a library, so the tests can use it without a window.
 add_library(settingscore STATIC src/ConfigFile.cpp src/Backend.cpp src/SystemInfo.cpp src/Catalog.cpp src/DisplayConfig.cpp)
@@ -45,7 +46,7 @@ qt_add_qml_module(smechdesktop-settings
         qml/SettingApp.qml
         qml/StartupRow.qml
 )
-target_link_libraries(smechdesktop-settings PRIVATE settingscore Qt6::Gui Qt6::Qml Qt6::Quick Qt6::QuickControls2)
+target_link_libraries(smechdesktop-settings PRIVATE smechuiplugin settingscore Qt6::Gui Qt6::Qml Qt6::Quick Qt6::QuickControls2)
 
 install(TARGETS smechdesktop-settings RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
 install(FILES data/smechdesktop-settings.desktop DESTINATION ${CMAKE_INSTALL_DATADIR}/applications)

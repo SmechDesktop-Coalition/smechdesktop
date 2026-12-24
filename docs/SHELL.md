@@ -5,7 +5,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 # SmechDesktop shell: desktop, files, design system (plan)
 
-Status: **step 1 built** (wallpaper engine and desktop menu, 2026-12-22); the rest is a plan (2026-12-21, requested by Smech). Branch `desktop-shell`.
+Status: **steps 1 to 4 built** (wallpaper engine and menu, desktop icons, `SmechUI`, file manager; 2026-12-24); step 5 is a plan (2026-12-21, requested by Smech). Branch `desktop-shell`.
 
 ## Goal
 

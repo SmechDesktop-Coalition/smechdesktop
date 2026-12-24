@@ -2,6 +2,7 @@
 // SPDX-FileCopyrightText: 2026 Smech <andreiionutstefan.smech@gmail.com>, <smech@smech.xyz>
 import QtQuick
 import QtQuick.Controls
+import SmechUI
 
 Item {
     id: icons
@@ -66,7 +67,7 @@ Item {
             Rectangle {
                 anchors.fill: parent
                 anchors.margins: 2
-                radius: 6
+                radius: Style.radiusHighlight
                 color: icons.selected[tile.name] ? Qt.rgba(1, 1, 1, 0.18) : mouse.containsMouse ? Qt.rgba(1, 1, 1, 0.08) : "transparent"
             }
             Image {
@@ -138,17 +139,17 @@ Item {
         }
     }
 
-    Menu {
+    SMenu {
         id: itemMenu
-        MenuItem { text: qsTr("Open"); enabled: !icons.menuUntrusted; onTriggered: icons.names().forEach(n => files.open(n)) }
-        MenuItem {
+        SMenuItem { text: qsTr("Open"); enabled: !icons.menuUntrusted; onTriggered: icons.names().forEach(n => files.open(n)) }
+        SMenuItem {
             text: qsTr("Allow launching")
             visible: icons.menuUntrusted
             height: visible ? implicitHeight : 0
             onTriggered: files.allowLaunching(icons.menuName)
         }
-        MenuItem { text: qsTr("Rename"); enabled: icons.menuName !== "::home"; onTriggered: icons.renaming = icons.menuName }
-        MenuSeparator {}
-        MenuItem { text: qsTr("Move to Trash"); enabled: icons.menuName !== "::home"; onTriggered: { files.trash(icons.names()); icons.clear() } }
+        SMenuItem { text: qsTr("Rename"); enabled: icons.menuName !== "::home"; onTriggered: icons.renaming = icons.menuName }
+        SMenuSeparator {}
+        SMenuItem { text: qsTr("Move to Trash"); enabled: icons.menuName !== "::home"; onTriggered: { files.trash(icons.names()); icons.clear() } }
     }
 }

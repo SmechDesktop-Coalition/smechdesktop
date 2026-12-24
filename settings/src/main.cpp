@@ -16,6 +16,9 @@
 #include <QQuickStyle>
 #include <QQuickWindow>
 #include <QTimer>
+#include <QtQml/qqmlextensionplugin.h>
+
+Q_IMPORT_QML_PLUGIN(SmechUIPlugin)
 
 // Qt 6 cannot list the installed Quick Controls styles, so look for the KDE desktop style in the QML import paths.
 static bool kdeDesktopStyleInstalled()

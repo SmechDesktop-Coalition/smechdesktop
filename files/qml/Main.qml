@@ -4,6 +4,7 @@ import QtQuick
 import QtQuick.Controls as QQC2
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
+import SmechUI
 
 QQC2.ApplicationWindow {
     id: win
@@ -99,22 +100,18 @@ QQC2.ApplicationWindow {
                     readonly property bool active: files.url.toString() === modelData.url.toString()
                     readonly property bool first: index === 0 || places.model[index - 1].group !== modelData.group
                     width: ListView.view.width
-                    QQC2.Label {
+                    SSectionLabel {
                         visible: place.first
-                        text: place.modelData.group.toUpperCase()
-                        font.pixelSize: 11
-                        font.weight: Font.DemiBold
-                        font.letterSpacing: 1.2
-                        color: Kirigami.Theme.highlightColor
+                        title: place.modelData.group
                         leftPadding: 8
                         topPadding: 8
                         bottomPadding: 6
                     }
-                    Rectangle {
+                    SHighlight {
                         width: parent.width
                         height: 32
-                        color: place.active ? Qt.alpha(Kirigami.Theme.highlightColor, 0.3)
-                             : placeMouse.containsMouse ? Qt.alpha(Kirigami.Theme.textColor, 0.08) : "transparent"
+                        selected: place.active
+                        hovered: placeMouse.containsMouse
                         Row {
                             anchors.verticalCenter: parent.verticalCenter
                             x: 8
@@ -144,9 +141,9 @@ QQC2.ApplicationWindow {
                 Layout.margins: 6
                 spacing: 2
 
-                ToolIcon { iconName: "go-previous"; tip: qsTr("Back"); enabled: files.canBack; onClicked: files.back() }
-                ToolIcon { iconName: "go-next"; tip: qsTr("Forward"); enabled: files.canForward; onClicked: files.forward() }
-                ToolIcon { iconName: "go-up"; tip: qsTr("Up"); enabled: files.canUp; onClicked: files.up() }
+                SToolButton { iconName: "go-previous"; tip: qsTr("Back"); enabled: files.canBack; onClicked: files.back() }
+                SToolButton { iconName: "go-next"; tip: qsTr("Forward"); enabled: files.canForward; onClicked: files.forward() }
+                SToolButton { iconName: "go-up"; tip: qsTr("Up"); enabled: files.canUp; onClicked: files.up() }
 
                 Rectangle {
                     Layout.fillWidth: true
@@ -199,11 +196,11 @@ QQC2.ApplicationWindow {
                     Keys.onEscapePressed: { files.filter = ""; win.view.forceActiveFocus() }
                     Keys.onReturnPressed: win.view.forceActiveFocus()
                 }
-                ToolIcon { iconName: "view-list-icons"; tip: qsTr("Icons"); checked: !win.listView; onClicked: win.listView = false }
-                ToolIcon { iconName: "view-list-details"; tip: qsTr("List"); checked: win.listView; onClicked: win.listView = true }
-                ToolIcon { iconName: "view-hidden"; tip: qsTr("Hidden files"); checked: files.showHidden; onClicked: files.showHidden = !files.showHidden }
-                ToolIcon { iconName: "folder-new"; tip: qsTr("New folder"); enabled: !files.inTrash; onClicked: win.askName(qsTr("New folder"), qsTr("New folder"), name => files.newFolder(name)) }
-                ToolIcon { iconName: "trash-empty"; tip: qsTr("Empty Trash"); visible: files.inTrash; enabled: files.count > 0
+                SToolButton { iconName: "view-list-icons"; tip: qsTr("Icons"); checked: !win.listView; onClicked: win.listView = false }
+                SToolButton { iconName: "view-list-details"; tip: qsTr("List"); checked: win.listView; onClicked: win.listView = true }
+                SToolButton { iconName: "view-hidden"; tip: qsTr("Hidden files"); checked: files.showHidden; onClicked: files.showHidden = !files.showHidden }
+                SToolButton { iconName: "folder-new"; tip: qsTr("New folder"); enabled: !files.inTrash; onClicked: win.askName(qsTr("New folder"), qsTr("New folder"), name => files.newFolder(name)) }
+                SToolButton { iconName: "trash-empty"; tip: qsTr("Empty Trash"); visible: files.inTrash; enabled: files.count > 0
                     onClicked: win.confirm(qsTr("Empty the Trash?"), qsTr("Everything in the Trash will be deleted. This cannot be undone."), () => files.emptyTrash()) }
             }
 
@@ -287,11 +284,11 @@ QQC2.ApplicationWindow {
                             width: grid.cellWidth
                             height: grid.cellHeight
 
-                            Rectangle {
+                            SHighlight {
                                 anchors.fill: parent
                                 anchors.margins: 2
-                                color: tile.selected ? Qt.alpha(Kirigami.Theme.highlightColor, 0.35)
-                                     : tileMouse.containsMouse ? Qt.alpha(Kirigami.Theme.textColor, 0.08) : "transparent"
+                                selected: tile.selected
+                                hovered: tileMouse.containsMouse
                             }
                             Image {
                                 id: picture
@@ -345,7 +342,7 @@ QQC2.ApplicationWindow {
                             function onModelReset() { list.forceLayout(); list.contentY = list.originY + Math.max(0, Math.min(list.kept, list.contentHeight - list.height)) }
                         }
 
-                        delegate: Rectangle {
+                        delegate: SHighlight {
                             id: line
                             required property int index
                             required property string name
@@ -353,12 +350,11 @@ QQC2.ApplicationWindow {
                             required property string size
                             required property string modified
                             required property string kind
-                            required property bool selected
+                            required selected
                             required property bool isHidden
                             width: ListView.view.width
                             height: 30
-                            color: selected ? Qt.alpha(Kirigami.Theme.highlightColor, 0.35)
-                                 : lineMouse.containsMouse ? Qt.alpha(Kirigami.Theme.textColor, 0.08) : "transparent"
+                            hovered: lineMouse.containsMouse
                             RowLayout {
                                 anchors.fill: parent
                                 anchors.leftMargin: 8
@@ -431,9 +427,9 @@ QQC2.ApplicationWindow {
         }
     }
 
-    component Entry: QQC2.MenuItem { height: visible ? implicitHeight : 0 }
+    component Entry: SMenuItem {}
 
-    QQC2.Menu {
+    SMenu {
         id: itemMenu
         Entry { text: qsTr("Open"); onTriggered: files.activateSelection() }
         Entry { text: qsTr("Restore"); visible: files.inTrash; onTriggered: files.restore() }
@@ -444,7 +440,7 @@ QQC2.ApplicationWindow {
         Entry { text: qsTr("Delete permanently..."); onTriggered: win.removeSelection(true) }
     }
 
-    QQC2.Menu {
+    SMenu {
         id: folderMenu
         Entry { text: qsTr("New folder..."); visible: !files.inTrash; onTriggered: win.askName(qsTr("New folder"), qsTr("New folder"), name => files.newFolder(name)) }
         Entry { text: qsTr("New text file..."); visible: !files.inTrash; onTriggered: win.askName(qsTr("New text file"), qsTr("New file.txt"), name => files.newTextFile(name)) }

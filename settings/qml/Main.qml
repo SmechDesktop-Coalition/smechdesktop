@@ -4,6 +4,7 @@ import QtQuick
 import QtQuick.Controls as QQC2
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
+import SmechUI
 
 QQC2.ApplicationWindow {
     id: win
@@ -87,7 +88,7 @@ QQC2.ApplicationWindow {
 
                         Layout.fillWidth: true
                         Layout.preferredHeight: 44
-                        radius: 10
+                        radius: Style.radiusHighlight
                         color: selected ? Qt.alpha(Kirigami.Theme.highlightColor, 0.16)
                                         : (hover.hovered ? Qt.alpha(Kirigami.Theme.textColor, 0.06) : "transparent")
                         Behavior on color { ColorAnimation { duration: 120 } }
@@ -207,7 +208,7 @@ QQC2.ApplicationWindow {
                 readonly property bool shown: backend.pendingCount > 0
                 width: Math.min(parent.width - 64, 620)
                 height: 60
-                radius: 16
+                radius: Style.radiusCard
                 anchors.horizontalCenter: parent.horizontalCenter
                 y: shown ? parent.height - height - 22 : parent.height + 24
                 opacity: shown ? 1 : 0

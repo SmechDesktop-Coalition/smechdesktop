@@ -17,6 +17,9 @@
 #include <QQuickStyle>
 #include <QQuickView>
 #include <QScreen>
+#include <QtQml/qqmlextensionplugin.h>
+
+Q_IMPORT_QML_PLUGIN(SmechUIPlugin)
 
 // image://icon/<name or absolute path>, from the icon theme.
 class IconProvider : public QQuickImageProvider
