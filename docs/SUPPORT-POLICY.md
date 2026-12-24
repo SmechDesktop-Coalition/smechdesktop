@@ -98,13 +98,30 @@ An official Ubuntu flavor cannot skip the interim (non-LTS) releases, so a Smech
 - **Which version an Ubuntu release gets.** The newest yearly release at that Ubuntu release's feature freeze. The
   April LTS gets the X release of the December before it (`0.3.0` for 28.04); the interims get `0.2.x`
   (27.04 and 27.10), `0.3.x` (28.10), `0.4.x` (29.04 and 29.10), and so on.
-- **An interim is supported for its whole life.** A yearly release that an interim ships keeps getting monthly fix
-  releases until that interim reaches its end of life, even after the next yearly release is out. This matters for
-  October interims: 27.10 lives until July 2028, so the `0.2` line continues from `0.2.11` through the first half of
-  2028. These extra releases follow the same rules as X: fixes only.
+- **April interims** need nothing extra. Their support ends in January of the following year, after the December
+  release, so the ordinary fix releases cover them.
+- **October interims** live until the following July, past the end of the yearly line they ship.
+  They get **R releases** (see below).
 - **Release milestones.** Each Ubuntu cycle brings its own milestones (feature freeze, beta, release candidate,
   final) and the image testing that goes with them, for interims as much as for the LTS. The team plans these as
   part of its work.
+
+### R releases
+
+An **R release** is a fix release of a non-X yearly release made only for an October interim. It is a fork of that
+line, taken after its last ordinary fix release, and keeps the same version series: not a new desktop and not a
+newer KWin.
+
+| Ubuntu release | Line it ships | Ordinary fix releases | R releases |
+|---|---|---|---|
+| 27.10 | `0.2.x` | `0.2.1` to `0.2.10` | `0.2.11` to `0.2.17`, January to July 2028 |
+| 29.10 | `0.4.x` | `0.4.1` to `0.4.10` | `0.4.11` to `0.4.17`, January to July 2030 |
+
+- **Fixes only**, under the same rules as X.
+- **Seven releases**, on the 1st of the month from January through July. A critical security fix goes out at once as
+  a sub-release, as on every maintained line.
+- **Only for the October interim.** Everyone else moves to the next yearly release.
+- An October interim that ships an X line (28.10 ships `0.3.x`) needs no R releases: X already covers it.
 
 ## Archive users and the update process (once there is a flavor)
 
@@ -125,8 +142,8 @@ argued again: the release contains only upstream's fixes or reviewed cherry-pick
 exact conditions of such an exception have to be checked on Ubuntu's SRU documentation before the application.
 
 An Ubuntu LTS flavor release only ever ships an X release: that is what X is for, and the non-X yearly releases
-(`0.2.x`, `0.4.x`, `0.6.x`, ...) never land in an LTS. They do land in interim releases, so their fixes go through the
-same SRU and security processes for as long as such an interim is supported (see "Interim releases"). Every yearly
+(`0.2.x`, `0.4.x`, `0.6.x`, ...) never land in an LTS. They do land in interim releases, so their fixes, R releases
+included, go through the same SRU and security processes (see "Interim releases"). Every yearly
 release is also published on the 1st in the repository and the PPA as before.
 
 ## Security fixes
@@ -140,7 +157,7 @@ release is also published on the 1st in the repository and the PPA as before.
   branch for X).
 - Fixes are supported for a yearly release until the next yearly release is published. There are two exceptions:
   the release that a flavor ships as its LTS, which stays supported for three years through X, and a release that an
-  interim ships, which stays supported until that interim reaches its end of life (see above).
+  October interim ships, which is supported until July of the following year through R releases (see above).
 - We watch KDE's security advisories and the Debian and Ubuntu security trackers for KWin.
 
 ## What every release states
@@ -169,7 +186,7 @@ for the reviewer, not a replacement for review.
 
 - New features in fix releases.
 - Support for a yearly release after the next one is published, except the extended branch (X) of a flavor's
-  LTS release (the December release of every odd year) and the time a flavor's interim release is still supported.
+  LTS release (the December release of every odd year) and the R releases for a flavor's October interim.
 - Fixes for components other than KWin through this schedule. Other components follow their own packages in
   the archive.
 
@@ -185,7 +202,7 @@ carries our fixes on top, see `docs/KWIN-FORK.md` in the `kwin-smechdesktop` rep
 tree we maintain, and each release is cut from it. For `0.2.x` (KWin 6.6) no picks of our own are expected: upstream
 still ships fixes for 6.6, and the fix releases take upstream's point releases. The fork's own picking is for later
 KWin series, once upstream has stopped fixing them. What we offer for the monthly fix releases of every line that a supported Ubuntu release ships (the X line and the
-lines in interims):
+lines in interims, R releases included):
 
 1. **Fixes only.** No new features, no change of KWin series, no change of the package set.
 2. **Every change recorded and reviewed.** Each fix has the upstream commit, why it was chosen, who chose it and the
