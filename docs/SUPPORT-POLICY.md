@@ -90,6 +90,39 @@ Rules for X:
 - **Not a promise yet.** There is no flavor today and no application has been made. Until there is, X is the
   plan for how an LTS flavor release would be kept supported, not a commitment to users.
 
+## Interim releases
+
+An official Ubuntu flavor cannot skip the interim (non-LTS) releases, so a SmechDesktop flavor would take part in
+**every** Ubuntu release, April and October. An interim release is supported for nine months.
+
+- **Which version an Ubuntu release gets.** The newest yearly release at that Ubuntu release's feature freeze. The
+  April LTS gets the X release of the December before it (`0.3.0` for 28.04); the interims get `0.2.x`
+  (27.04 and 27.10), `0.3.x` (28.10), `0.4.x` (29.04 and 29.10), and so on.
+- **April interims** need nothing extra. Their support ends in January of the following year, after the December
+  release, so the ordinary fix releases cover them.
+- **October interims** live until the following July, past the end of the yearly line they ship.
+  They get **R releases** (see below).
+- **Release milestones.** Each Ubuntu cycle brings its own milestones (feature freeze, beta, release candidate,
+  final) and the image testing that goes with them, for interims as much as for the LTS. The team plans these as
+  part of its work.
+
+### R releases
+
+An **R release** is a fix release of a non-X yearly release made only for an October interim. It is a fork of that
+line, taken after its last ordinary fix release, and keeps the same version series: not a new desktop and not a
+newer KWin.
+
+| Ubuntu release | Line it ships | Ordinary fix releases | R releases |
+|---|---|---|---|
+| 27.10 | `0.2.x` | `0.2.1` to `0.2.10` | `0.2.11` to `0.2.17`, January to July 2028 |
+| 29.10 | `0.4.x` | `0.4.1` to `0.4.10` | `0.4.11` to `0.4.17`, January to July 2030 |
+
+- **Fixes only**, under the same rules as X.
+- **Seven releases**, on the 1st of the month from January through July. A critical security fix goes out at once as
+  a sub-release, as on every maintained line.
+- **Only for the October interim.** Everyone else moves to the next yearly release.
+- An October interim that ships an X line (28.10 ships `0.3.x`) needs no R releases: X already covers it.
+
 ## Archive users and the update process (once there is a flavor)
 
 A release is *published* on the 1st of the month in SmechDesktop's own repository and PPA. Users of an Ubuntu
@@ -108,10 +141,10 @@ kind KDE's Plasma bug-fix releases have for Kubuntu), so that each monthly SRU d
 argued again: the release contains only upstream's fixes or reviewed cherry-picks, recorded as required below. The
 exact conditions of such an exception have to be checked on Ubuntu's SRU documentation before the application.
 
-The flavor skips the interim (non-LTS) Ubuntu releases and ships only LTS releases. An Ubuntu LTS flavor release only
-ever ships an X release: that is what X is for, and the non-X yearly releases
-(`0.2.x`, `0.4.x`, `0.6.x`, ...) never land in an LTS. So the LTS archive effort (SRU, security coordination) is about
-X releases only. The non-X yearly releases are published on the 1st in the repository and the PPA as before.
+An Ubuntu LTS flavor release only ever ships an X release: that is what X is for, and the non-X yearly releases
+(`0.2.x`, `0.4.x`, `0.6.x`, ...) never land in an LTS. They do land in interim releases, so their fixes, R releases
+included, go through the same SRU and security processes (see "Interim releases"). Every yearly
+release is also published on the 1st in the repository and the PPA as before.
 
 ## Security fixes
 
@@ -122,8 +155,9 @@ X releases only. The non-X yearly releases are published on the 1st in the repos
 - Security fixes that are not critical wait for the next scheduled fix release. After the two-month gap at the end
   of the year that release bundles everything upstream published in the gap into one release (see the extended
   branch for X).
-- Fixes are supported for a yearly release until the next yearly release is published. The one exception is the
-  release that a flavor ships as its LTS, which stays supported for three years through X (see above).
+- Fixes are supported for a yearly release until the next yearly release is published. There are two exceptions:
+  the release that a flavor ships as its LTS, which stays supported for three years through X, and a release that an
+  October interim ships, which is supported until July of the following year through R releases (see above).
 - We watch KDE's security advisories and the Debian and Ubuntu security trackers for KWin.
 
 ## What every release states
@@ -152,7 +186,7 @@ for the reviewer, not a replacement for review.
 
 - New features in fix releases.
 - Support for a yearly release after the next one is published, except the extended branch (X) of a flavor's
-  LTS release (the December release of every odd year).
+  LTS release (the December release of every odd year) and the R releases for a flavor's October interim.
 - Fixes for components other than KWin through this schedule. Other components follow their own packages in
   the archive.
 
@@ -167,7 +201,8 @@ what the KWin fork is for (`kwin-smechdesktop`: the branch `upstream/6.6` follow
 carries our fixes on top, see `docs/KWIN-FORK.md` in the `kwin-smechdesktop` repository): the cherry-picked fixes are applied, reviewed and tested in a
 tree we maintain, and each release is cut from it. For `0.2.x` (KWin 6.6) no picks of our own are expected: upstream
 still ships fixes for 6.6, and the fix releases take upstream's point releases. The fork's own picking is for later
-KWin series, once upstream has stopped fixing them. What we offer for the monthly fix releases of the X line:
+KWin series, once upstream has stopped fixing them. What we offer for the monthly fix releases of every line that a supported Ubuntu release ships (the X line and the
+lines in interims, R releases included):
 
 1. **Fixes only.** No new features, no change of KWin series, no change of the package set.
 2. **Every change recorded and reviewed.** Each fix has the upstream commit, why it was chosen, who chose it and the
