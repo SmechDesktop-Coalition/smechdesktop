@@ -7,8 +7,8 @@ Status: early (0.x). The session, portals, KWin defaults, autostart and verifica
 own KWin build (`kwin-smechdesktop`). The taskbar is **SmechBar** (pinned apps, window lists, system tray, network,
 volume, battery and Bluetooth indicators, notification panel, clock). The start menu is Winbar's own, ported to Wayland
 (`winbar-wl` in the smechbar source tree; the session starts it and the Meta key and the start button open it; it is not
-packaged yet, see `WAYLAND-PORT.md` in smechbar). Settings are the new `smechdesktop-settings` app. Search is not ported;
-the launcher key (Meta+Space) opens `fuzzel`, which is also what the start button falls back to when the menu is not running.
+packaged yet, see `WAYLAND-PORT.md` in smechbar). Settings are the new `smechdesktop-settings` app, and `smechdesktop-files` is the
+file manager. The launcher key (Meta+Space) opens `fuzzel`, which is also what the start button falls back to when the menu is not running.
 
 ## Layout
 

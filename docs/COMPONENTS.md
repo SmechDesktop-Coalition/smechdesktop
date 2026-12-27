@@ -11,7 +11,9 @@ All names below exist as packages in Debian forky/sid and Ubuntu 26.04 ("resolut
 | Global shortcuts | `kglobalacceld` | `kglobalacceld` | D-Bus activated by KWin. Defaults in `config/xdg/kglobalshortcutsrc`. |
 | Wallpaper, desktop right-click menu | `smechdesktop-desktop` (Qt Quick on the layer-shell background layer) | `smechdesktop-desktop` | KWin implements `zwlr_layer_shell_v1`. |
 | Taskbar, tray | SmechBar (Wayland front end of the Winbar fork) | `smechbar` | Pinned apps, window lists, system tray, network, volume, battery, Bluetooth, notification panel, clock. See `winbar-wayland/PLAN.md`. |
-| Start menu, search, settings | Winbar port | not ported yet | Winbar's own menus are still X11 only; the start button runs the launcher. |
+| Start menu | `winbar-wl` (the Wayland port of Winbar's menu) | `smechbar-startmenu` | Meta or the start button: search, all apps, Settings, lock, sign out, restart, shut down. The start button falls back to the launcher when it is not running. |
+| Settings | `smechdesktop-settings` | `smechdesktop-settings` | See `docs/SETTINGS.md`. |
+| File manager | `smechdesktop-files` | `smechdesktop-files` | See `docs/SHELL.md`. |
 | Application launcher | `fuzzel` (or `krunner`/`wofi`) via `smechdesktop-launcher` | `fuzzel` (Recommends) | Bound to Meta+Space. |
 | Notifications | `mako` | `mako-notifier` (Recommends) | Any `org.freedesktop.Notifications` server works. |
 | Polkit agent | `polkit-kde-agent-1` | `polkit-kde-agent-1` | Its own autostart entry is `OnlyShowIn=KDE;`, so `smechdesktop-polkit-agent` starts it. |
@@ -24,9 +26,8 @@ All names below exist as packages in Debian forky/sid and Ubuntu 26.04 ("resolut
 
 ## Not covered yet
 
-A file manager, terminal, settings app and network applet are the user's choice (`dolphin`, `konsole`,
-`systemsettings` are not dependencies). Session logout is not wired up: `loginctl terminate-session`
-works, but there is no logout dialog (that lives in plasmashell/ksmserver).
+A terminal and a network applet are the user's choice (`konsole` is not a dependency). Signing out ends the session
+with `loginctl terminate-session`; programs are not asked to save first (that lives in plasmashell/ksmserver).
 
 ## KWin version policy
 

@@ -30,8 +30,8 @@ SmechDesktop session. It does not replace KDE's System Settings, and it does not
 | Lock | idle time before the screen locks | `~/.config/autostart/smechdesktop-idle.desktop`, which overrides the shipped entry of the same name (the autostart runner lets the earlier directory win) | next login, or restart `swayidle`. |
 | Notifications | display time, screen corner | `~/.config/mako/config` | `makoctl reload`. |
 
-Keyboard shortcuts are not in the first version: KWin and `kglobalacceld` own them, and changing them correctly goes
-through KGlobalAccel, not through the file. There is no search page; SmechDesktop has no search to configure.
+The Shortcuts page changes global shortcuts through `kglobalacceld` over D-Bus, never through its file, so changes
+apply at once. There is no search page; SmechDesktop has no search to configure.
 
 ## Rules the app follows
 
