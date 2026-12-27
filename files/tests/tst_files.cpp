@@ -183,6 +183,54 @@ private slots:
         QTRY_VERIFY(QFile::exists(p(QStringLiteral("gone.txt"))));
     }
 
+    void batchRenameKeepsExtensions()
+    {
+        put(p(QStringLiteral("a.txt")), "1");
+        put(p(QStringLiteral("b.txt")), "2");
+        FilesModel m;
+        open(m, m_dir->path(), 2);
+        m.selectAll();
+        m.batchRename(QStringLiteral("note #"));
+        QTRY_VERIFY(QFile::exists(p(QStringLiteral("note 1.txt"))));
+        QTRY_VERIFY(QFile::exists(p(QStringLiteral("note 2.txt"))));
+        QVERIFY(!QFile::exists(p(QStringLiteral("a.txt"))));
+    }
+
+    void dropMovesIntoAFolder()
+    {
+        QVERIFY(QDir(m_dir->path()).mkdir(QStringLiteral("in")));
+        put(p(QStringLiteral("one.txt")), "1");
+        FilesModel m;
+        open(m, m_dir->path(), 2);
+        const int file = names(m).indexOf(QStringLiteral("one.txt"));
+        const QString data = m.dragData(file);
+        QVERIFY(data.endsWith(QStringLiteral("one.txt\r\n")));
+        // onto its own folder: nothing happens
+        m.drop({m.urlAt(file)}, m.url());
+        m.drop({m.urlAt(file)}, m.urlAt(names(m).indexOf(QStringLiteral("in"))));
+        QTRY_VERIFY(QFile::exists(p(QStringLiteral("in/one.txt"))));
+        QTRY_VERIFY(!QFile::exists(p(QStringLiteral("one.txt"))));
+    }
+
+    void searchFindsInSubfolders()
+    {
+        QVERIFY(QDir(m_dir->path()).mkpath(QStringLiteral("deep/er")));
+        QVERIFY(QDir(m_dir->path()).mkpath(QStringLiteral(".hidden")));
+        put(p(QStringLiteral("deep/er/Needle.txt")), "x");
+        put(p(QStringLiteral(".hidden/needle.txt")), "x");
+        put(p(QStringLiteral("hay.txt")), "x");
+        FilesModel m;
+        open(m, m_dir->path(), 2);
+        m.search(QStringLiteral("needle"));
+        QTRY_VERIFY(!m.loading());
+        QTRY_COMPARE(m.count(), 1);
+        QVERIFY(m.urlAt(0).toLocalFile().endsWith(QStringLiteral("deep/er/Needle.txt")));
+        m.select(0, false, false);
+        QCOMPARE(m.preview().value(QStringLiteral("text")).toString(), QStringLiteral("x"));
+        m.endSearch();
+        QTRY_COMPARE(m.count(), 2);
+    }
+
     void places()
     {
         FilesModel m;

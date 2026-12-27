@@ -6,12 +6,14 @@
 
 #include <QAbstractListModel>
 #include <QSet>
+#include <QPointer>
 #include <QTimer>
 #include <QUrl>
 #include <QVariantList>
 
 class KCoreDirLister;
 class KJob;
+namespace KIO { class ListJob; }
 
 // One folder (local or trash:/) with its selection and history. All file operations go through KIO.
 class FilesModel : public QAbstractListModel
@@ -31,6 +33,7 @@ class FilesModel : public QAbstractListModel
     Q_PROPERTY(int selectionCount READ selectionCount NOTIFY selectionChanged)
     Q_PROPERTY(bool loading READ loading NOTIFY loadingChanged)
     Q_PROPERTY(bool canUndo READ canUndo NOTIFY canUndoChanged)
+    Q_PROPERTY(QString searching READ searching NOTIFY searchingChanged)
 
 public:
     enum Role { NameRole = Qt::UserRole + 1, IconRole, IsDirRole, SizeRole, ModifiedRole, KindRole, SelectedRole, ThumbnailRole, HiddenRole };
@@ -57,6 +60,7 @@ public:
     int selectionCount() const { return m_selected.size(); }
     bool loading() const { return m_loading; }
     bool canUndo() const;
+    QString searching() const { return m_search; }
 
     // A path, ~/path or URL as typed by the user.
     static QUrl urlFromInput(const QString &input, const QUrl &base);
@@ -90,6 +94,25 @@ public:
     Q_INVOKABLE void emptyTrash();
     Q_INVOKABLE void undo();
 
+    // The selection, or the current folder when nothing is selected.
+    Q_INVOKABLE void properties();
+    Q_INVOKABLE void openWith();
+    Q_INVOKABLE void openTerminal();
+    // "#" in the pattern is replaced by a number; extensions are kept.
+    Q_INVOKABLE void batchRename(const QString &pattern);
+    // Drag and drop: the dragged files as a text/uri-list, and what happens where they land.
+    Q_INVOKABLE QString dragData(int row) const;
+    Q_INVOKABLE QUrl urlAt(int row) const;
+    Q_INVOKABLE void drop(const QList<QUrl> &urls, const QUrl &target);
+    // Names in this folder and below that contain the text.
+    Q_INVOKABLE void search(const QString &text);
+    Q_INVOKABLE void endSearch();
+    Q_INVOKABLE QVariantMap preview() const;
+    // Tabs keep their own place and history.
+    Q_INVOKABLE QVariantMap saveState() const;
+    Q_INVOKABLE void restoreState(const QVariantMap &state);
+    Q_INVOKABLE static QString nameOf(const QUrl &url);
+
 signals:
     void locationChanged();
     void showHiddenChanged();
@@ -98,6 +121,7 @@ signals:
     void selectionChanged();
     void loadingChanged();
     void canUndoChanged();
+    void searchingChanged();
     void failed(const QString &message);
 
 private:
@@ -109,6 +133,8 @@ private:
     QUrl child(const QString &name) const;
     bool validName(const QString &name);
     void prepare(KJob *job);
+    void stopSearch();
+    void show(KFileItemList items);
 
     KCoreDirLister *m_lister;
     QTimer m_rebuild;
@@ -120,4 +146,7 @@ private:
     bool m_showHidden = false;
     bool m_loading = false;
     QString m_filter;
+    QString m_search;                 // the text searched for; empty when showing a folder
+    KFileItemList m_found;
+    QPointer<KIO::ListJob> m_searchJob;
 };

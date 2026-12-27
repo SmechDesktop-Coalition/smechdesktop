@@ -3,6 +3,10 @@
 #include "FilesModel.h"
 
 #include <KCoreDirLister>
+#include <KIO/ApplicationLauncherJob>
+#include <KIO/BatchRenameJob>
+#include <KIO/ListJob>
+#include <KPropertiesDialog>
 #include <KIO/CopyJob>
 #include <KIO/DeleteJob>
 #include <KIO/EmptyTrashJob>
@@ -17,9 +21,11 @@
 #include <QClipboard>
 #include <QCollator>
 #include <QDir>
+#include <QFile>
 #include <QFileInfo>
 #include <QGuiApplication>
 #include <QLocale>
+#include <QProcess>
 #include <QMimeData>
 #include <QStandardPaths>
 #include <QStorageInfo>
@@ -146,6 +152,7 @@ void FilesModel::up()
 
 void FilesModel::load(const QUrl &url)
 {
+    stopSearch();
     m_url = url;
     m_selected.clear();
     m_anchor = -1;
@@ -204,11 +211,11 @@ void FilesModel::rebuild()
 {
     m_rebuild.stop();
     KFileItemList items;
-    const KFileItemList all = m_lister->items();
+    const KFileItemList all = m_search.isEmpty() ? m_lister->items() : m_found;
     for (const KFileItem &item : all) {
         if (item.isHidden() && !m_showHidden)
             continue;
-        if (m_filter.isEmpty() || item.text().contains(m_filter, Qt::CaseInsensitive))
+        if (!m_search.isEmpty() || m_filter.isEmpty() || item.text().contains(m_filter, Qt::CaseInsensitive))
             items << item;
     }
     // The C locale's collator knows neither numbers nor case.
@@ -442,6 +449,217 @@ bool FilesModel::validName(const QString &name)
 void FilesModel::prepare(KJob *job)
 {
     job->setUiDelegate(KIO::createDefaultJobUiDelegate(KJobUiDelegate::AutoHandlingEnabled, nullptr));
+    if (!m_search.isEmpty()) {
+        connect(job, &KJob::result, this, [this, text = m_search]() {
+            if (m_search == text)
+                search(text);
+        });
+    }
+}
+
+void FilesModel::properties()
+{
+    KFileItemList items;
+    for (const KFileItem &item : std::as_const(m_items))
+        if (m_selected.contains(item.url()))
+            items << item;
+    if (items.isEmpty())
+        KPropertiesDialog::showDialog(m_url, nullptr, false);
+    else
+        KPropertiesDialog::showDialog(items, nullptr, false);
+}
+
+void FilesModel::openWith()
+{
+    const QList<QUrl> urls = selectedUrls();
+    if (urls.isEmpty() || inTrash())
+        return;
+    auto *job = new KIO::ApplicationLauncherJob; // without a service it asks which application
+    job->setUrls(urls);
+    job->setUiDelegate(KIO::createDefaultJobUiDelegate(KJobUiDelegate::AutoHandlingEnabled, nullptr));
+    job->start();
+}
+
+void FilesModel::openTerminal()
+{
+    // the selected folder, else the current one
+    QUrl url = m_url;
+    const QList<QUrl> urls = selectedUrls();
+    if (urls.size() == 1 && QFileInfo(urls.first().toLocalFile()).isDir())
+        url = urls.first();
+    if (!url.isLocalFile()) {
+        emit failed(tr("A terminal can only be opened in a folder on this computer."));
+        return;
+    }
+    for (const QString &name : {qEnvironmentVariable("TERMINAL"), QStringLiteral("x-terminal-emulator"),
+                                QStringLiteral("konsole"), QStringLiteral("foot")}) {
+        const QString exe = name.isEmpty() ? QString() : QStandardPaths::findExecutable(name);
+        if (!exe.isEmpty() && QProcess::startDetached(exe, {}, url.toLocalFile()))
+            return;
+    }
+    emit failed(tr("No terminal program was found."));
+}
+
+void FilesModel::batchRename(const QString &pattern)
+{
+    const QList<QUrl> urls = selectedUrls(); // in the order shown
+    if (inTrash() || urls.size() < 2)
+        return;
+    QString name = pattern.contains(QLatin1Char('#')) ? pattern : pattern + QStringLiteral(" #");
+    if (!validName(name))
+        return;
+    auto *job = KIO::batchRename(urls, name, 1, QLatin1Char('#'));
+    Undo::self()->recordJob(Undo::BatchRename, urls, m_url, job);
+    prepare(job);
+}
+
+QString FilesModel::nameOf(const QUrl &url)
+{
+    if (url.scheme() == QLatin1String("trash") && url.path().size() <= 1)
+        return tr("Trash");
+    const QString name = url.adjusted(QUrl::StripTrailingSlash).fileName();
+    return name.isEmpty() ? url.toString(QUrl::PreferLocalFile) : name;
+}
+
+QUrl FilesModel::urlAt(int row) const
+{
+    return row >= 0 && row < m_items.size() ? m_items.at(row).url() : QUrl();
+}
+
+// Dragging a selected item takes the whole selection with it.
+QString FilesModel::dragData(int row) const
+{
+    if (row < 0 || row >= m_items.size() || inTrash())
+        return {};
+    const QList<QUrl> urls = m_selected.contains(m_items.at(row).url()) ? selectedUrls() : QList<QUrl>{m_items.at(row).url()};
+    QString data;
+    for (const QUrl &url : urls)
+        data += QString::fromLatin1(url.toEncoded()) + QStringLiteral("\r\n");
+    return data;
+}
+
+// Ctrl copies and Shift moves; otherwise files move within a disk and are copied between disks.
+void FilesModel::drop(const QList<QUrl> &urls, const QUrl &target)
+{
+    const QUrl into = target.adjusted(QUrl::StripTrailingSlash);
+    QList<QUrl> sources;
+    for (const QUrl &url : urls) {
+        const QUrl folder = url.adjusted(QUrl::RemoveFilename | QUrl::StripTrailingSlash);
+        if (url.adjusted(QUrl::StripTrailingSlash) != into && folder != into)
+            sources << url;
+    }
+    if (sources.isEmpty())
+        return;
+    if (into.scheme() == QLatin1String("trash")) {
+        auto *job = KIO::trash(sources);
+        Undo::self()->recordJob(Undo::Trash, sources, QUrl(QStringLiteral("trash:/")), job);
+        prepare(job);
+        return;
+    }
+    const Qt::KeyboardModifiers keys = QGuiApplication::queryKeyboardModifiers();
+    bool move = keys & Qt::ShiftModifier;
+    if (!(keys & (Qt::ShiftModifier | Qt::ControlModifier))) {
+        move = into.isLocalFile();
+        for (const QUrl &url : std::as_const(sources))
+            move = move && url.isLocalFile()
+                && QStorageInfo(url.adjusted(QUrl::RemoveFilename).toLocalFile()).device() == QStorageInfo(into.toLocalFile()).device();
+    }
+    KIO::CopyJob *job = move ? KIO::move(sources, into) : KIO::copy(sources, into);
+    Undo::self()->recordCopyJob(job);
+    prepare(job);
+}
+
+void FilesModel::stopSearch()
+{
+    if (m_searchJob)
+        m_searchJob->kill();
+    if (m_search.isEmpty())
+        return;
+    m_search.clear();
+    m_found.clear();
+    emit searchingChanged();
+}
+
+void FilesModel::search(const QString &text)
+{
+    if (text.isEmpty() || inTrash())
+        return;
+    stopSearch();
+    m_search = text;
+    emit searchingChanged();
+    m_selected.clear();
+    emit selectionChanged();
+    rebuild();
+    setLoading(true);
+    KIO::ListJob *job = KIO::listRecursive(m_url, KIO::HideProgressInfo);
+    m_searchJob = job;
+    const QUrl base = m_url;
+    connect(job, &KIO::ListJob::entries, this, [this, base](KIO::Job *, const KIO::UDSEntryList &entries) {
+        for (const KIO::UDSEntry &entry : entries) {
+            const QString path = entry.stringValue(KIO::UDSEntry::UDS_NAME); // relative to the folder
+            const QString name = path.section(QLatin1Char('/'), -1);
+            if (name == QLatin1String(".") || name == QLatin1String("..") || !name.contains(m_search, Qt::CaseInsensitive))
+                continue;
+            if (!m_showHidden && (path.startsWith(QLatin1Char('.')) || path.contains(QLatin1String("/."))))
+                continue;
+            if (m_found.size() < 2000) // enough to look through; narrow the text for more
+                m_found << KFileItem(entry, base, false, true);
+        }
+        if (!m_rebuild.isActive())
+            m_rebuild.start();
+    });
+    connect(job, &KJob::result, this, [this]() {
+        setLoading(false);
+        rebuild();
+    });
+}
+
+void FilesModel::endSearch()
+{
+    if (m_search.isEmpty())
+        return;
+    stopSearch();
+    setLoading(false);
+    m_selected.clear();
+    emit selectionChanged();
+    rebuild();
+}
+
+QVariantMap FilesModel::preview() const
+{
+    const int row = firstSelected();
+    if (row < 0 || m_selected.size() != 1)
+        return {};
+    const KFileItem &item = m_items.at(row);
+    QVariantMap map{{QStringLiteral("name"), item.text()},
+                    {QStringLiteral("icon"), item.iconName()},
+                    {QStringLiteral("kind"), item.mimeComment()},
+                    {QStringLiteral("size"), item.isDir() ? QString() : QLocale().formattedDataSize(item.size())},
+                    {QStringLiteral("modified"), QLocale().toString(item.time(KFileItem::ModificationTime), QLocale::ShortFormat)},
+                    {QStringLiteral("image"), data(index(row), ThumbnailRole)},
+                    {QStringLiteral("text"), QString()}};
+    // The first lines of a text file; only regular local files, so that nothing blocks.
+    const QFileInfo info(item.url().toLocalFile());
+    if (item.url().isLocalFile() && info.isFile() && item.determineMimeType().inherits(QStringLiteral("text/plain"))) {
+        QFile file(info.filePath());
+        if (file.open(QIODevice::ReadOnly))
+            map[QStringLiteral("text")] = QString::fromUtf8(file.read(4096));
+    }
+    return map;
+}
+
+QVariantMap FilesModel::saveState() const
+{
+    return {{QStringLiteral("url"), m_url},
+            {QStringLiteral("back"), QVariant::fromValue(m_back)},
+            {QStringLiteral("forward"), QVariant::fromValue(m_forward)}};
+}
+
+void FilesModel::restoreState(const QVariantMap &state)
+{
+    m_back = state.value(QStringLiteral("back")).value<QList<QUrl>>();
+    m_forward = state.value(QStringLiteral("forward")).value<QList<QUrl>>();
+    load(state.value(QStringLiteral("url")).toUrl());
 }
 
 void FilesModel::newFolder(const QString &name)
@@ -470,7 +688,8 @@ void FilesModel::rename(int row, const QString &name)
     if (inTrash() || row < 0 || row >= m_items.size() || !validName(name) || name == m_items.at(row).text())
         return;
     const QUrl from = m_items.at(row).url();
-    const QUrl to = child(name);
+    QUrl to = from.adjusted(QUrl::RemoveFilename); // a search result may sit in a subfolder
+    to.setPath(to.path() + name);
     auto *job = KIO::moveAs(from, to);
     Undo::self()->recordJob(Undo::Rename, {from}, to, job);
     prepare(job);
