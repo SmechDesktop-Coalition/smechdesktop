@@ -80,6 +80,53 @@ private Q_SLOTS:
         QVERIFY(!backend.setMode("sideways"));
     }
 
+    void slideshowAndScreenWallpapers()
+    {
+        const QString folder = m_tmp.path() + "/pics";
+        QDir().mkpath(folder);
+        QImage image(4, 4, QImage::Format_RGB32);
+        image.fill(Qt::red);
+        QVERIFY(image.save(folder + "/a.png"));
+        QVERIFY(image.save(folder + "/b.png"));
+
+        DesktopBackend backend;
+        backend.setOutputs({"HDMI-A-1", "eDP-1"});
+        QVERIFY(!backend.setSlideshow(m_tmp.path() + "/nowhere"));
+        QVERIFY(backend.setSlideshow(folder));
+        QVERIFY(backend.slideshow());
+        QCOMPARE(backend.wallpaper(), QUrl::fromLocalFile(folder + "/a.png"));
+        backend.nextWallpaper();
+        QCOMPARE(backend.wallpaper(), QUrl::fromLocalFile(folder + "/b.png"));
+
+        QVERIFY(!backend.setOutputWallpaper("DP-9", folder + "/a.png"));
+        QVERIFY(backend.setOutputWallpaper("eDP-1", folder + "/a.png"));
+        QCOMPARE(backend.perOutput().value("eDP-1").toUrl(), QUrl::fromLocalFile(folder + "/a.png"));
+        QVERIFY(!backend.perOutput().contains("HDMI-A-1"));
+
+        // one picture for everything ends both
+        QVERIFY(backend.setWallpaper(folder + "/b.png"));
+        QVERIFY(!backend.slideshow());
+        QVERIFY(backend.perOutput().isEmpty());
+        QCOMPARE(backend.wallpaper(), QUrl::fromLocalFile(folder + "/b.png"));
+    }
+
+    // Settings writes under [Branding]; a line the desktop left above it must not win over that.
+    void wallpaperIsWrittenWhereSettingsWritesIt()
+    {
+        const QString image = m_tmp.path() + "/w.png";
+        QImage picture(4, 4, QImage::Format_RGB32);
+        picture.fill(Qt::blue);
+        QVERIFY(picture.save(image));
+        put(DesktopBackend::userConfigPath(), "Wallpaper=/old.png\n\n[Branding]\nName=X\n");
+        DesktopBackend backend;
+        QVERIFY(backend.setWallpaper(image));
+        QFile file(DesktopBackend::userConfigPath());
+        QVERIFY(file.open(QIODevice::ReadOnly));
+        const QByteArray text = file.readAll();
+        QVERIFY(!text.contains("/old.png"));
+        QVERIFY(text.indexOf("Wallpaper=") > text.indexOf("[Branding]"));
+    }
+
     void newNamesDoNotOverwrite()
     {
         DesktopBackend backend;

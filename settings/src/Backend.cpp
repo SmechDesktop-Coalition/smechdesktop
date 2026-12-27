@@ -4,6 +4,8 @@
 
 #include "ConfigFile.h"
 
+#include <QScreen>
+#include <QGuiApplication>
 #include <QDBusConnection>
 #include <QDBusArgument>
 #include <QDBusInterface>
@@ -561,6 +563,15 @@ QString Backend::apply()
                 cf.load();
             } else {
                 cf.setValue(c.section, c.key, c.value);
+            if (c.file == QLatin1String("brand"))
+                cf.remove(QString(), c.key); // a line above [Branding] would be read first and hide this change
+            // one picture for everything ends a slideshow and the screens' own pictures
+            if (c.key == QLatin1String("Wallpaper") && c.file == QLatin1String("brand")) {
+                cf.remove(c.section, QStringLiteral("WallpaperSlideshow"));
+                const auto screens = QGuiApplication::screens();
+                for (const QScreen *screen : screens)
+                    cf.remove(c.section, QStringLiteral("Wallpaper.") + screen->name());
+            }
             }
         }
         QString err;

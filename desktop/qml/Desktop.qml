@@ -11,7 +11,7 @@ Rectangle {
 
     Image {
         anchors.fill: parent
-        source: desktop.wallpaper
+        source: desktop.perOutput[outputName] || desktop.wallpaper
         asynchronous: true
         cache: false
         fillMode: desktop.mode === "fit" ? Image.PreserveAspectFit
@@ -62,7 +62,26 @@ Rectangle {
         SMenuItem { text: qsTr("New text file"); onTriggered: desktop.newTextFile() }
         SMenuItem { text: qsTr("Open terminal here"); onTriggered: desktop.openTerminal() }
         SMenuSeparator {}
-        SMenuItem { text: qsTr("Change wallpaper…"); onTriggered: picker.open() }
+        SMenuItem { text: qsTr("Change wallpaper…"); onTriggered: { picker.thisScreen = false; picker.open() } }
+        SMenuItem {
+            text: qsTr("Wallpaper for this screen…")
+            visible: severalOutputs
+            height: visible ? implicitHeight : 0
+            onTriggered: { picker.thisScreen = true; picker.open() }
+        }
+        SMenuItem { text: qsTr("Wallpaper slideshow from a folder…"); onTriggered: folderPicker.open() }
+        SMenuItem {
+            text: qsTr("Next wallpaper")
+            visible: desktop.slideshow
+            height: visible ? implicitHeight : 0
+            onTriggered: desktop.nextWallpaper()
+        }
+        SMenuItem {
+            text: qsTr("Stop slideshow")
+            visible: desktop.slideshow
+            height: visible ? implicitHeight : 0
+            onTriggered: desktop.stopSlideshow()
+        }
         SMenu {
             title: qsTr("Wallpaper fit")
             SMenuItem { text: qsTr("Fill"); checkable: true; checked: desktop.mode === "fill"; onTriggered: desktop.setMode("fill") }
@@ -78,8 +97,16 @@ Rectangle {
 
     FileDialog {
         id: picker
+        property bool thisScreen: false
         title: qsTr("Change wallpaper")
         nameFilters: [qsTr("Images (*.png *.jpg *.jpeg *.webp *.svg)")]
-        onAccepted: desktop.setWallpaper(selectedFile.toString())
+        onAccepted: thisScreen ? desktop.setOutputWallpaper(outputName, selectedFile.toString())
+                               : desktop.setWallpaper(selectedFile.toString())
+    }
+
+    FolderDialog {
+        id: folderPicker
+        title: qsTr("Wallpaper slideshow")
+        onAccepted: desktop.setSlideshow(selectedFolder.toString())
     }
 }

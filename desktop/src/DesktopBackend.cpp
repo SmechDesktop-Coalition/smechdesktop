@@ -20,6 +20,7 @@ static QString configHome()
 
 DesktopBackend::DesktopBackend(QObject *parent) : QObject(parent)
 {
+    connect(&m_slides, &QTimer::timeout, this, &DesktopBackend::nextWallpaper);
     connect(&m_watcher, &QFileSystemWatcher::fileChanged, this, &DesktopBackend::reload);
     connect(&m_watcher, &QFileSystemWatcher::directoryChanged, this, &DesktopBackend::reload);
     reload();
@@ -60,9 +61,32 @@ void DesktopBackend::reload()
     // Watch first, read second: an edit made while we read still raises another event.
     watch();
 
+    const QString folder = brandValue(QStringLiteral("WallpaperSlideshow"));
+    const QStringList slides = pictures(folder);
+    bool ok = false;
+    int minutes = brandValue(QStringLiteral("WallpaperInterval")).toInt(&ok);
+    minutes = ok ? qBound(1, minutes, 24 * 60) : 10;
+    if (folder != m_slideFolder) {
+        m_slideFolder = folder;
+        m_slide = 0;
+    }
+    if (slides.size() < 2)
+        m_slides.stop();
+    else if (!m_slides.isActive() || m_slides.interval() != minutes * 60000)
+        m_slides.start(minutes * 60000);
+
     QString image = qEnvironmentVariable("SMECHDESKTOP_WALLPAPER");
+    if (image.isEmpty() && !slides.isEmpty())
+        image = slides.at(m_slide % slides.size());
     if (image.isEmpty())
         image = brandValue(QStringLiteral("Wallpaper"));
+
+    m_perOutput.clear();
+    for (const QString &output : std::as_const(m_outputs)) {
+        const QString own = brandValue(QStringLiteral("Wallpaper.") + output);
+        if (!own.isEmpty() && QFileInfo(own).isFile())
+            m_perOutput.insert(output, QUrl::fromLocalFile(own));
+    }
     m_wallpaper = !image.isEmpty() && QFileInfo(image).isFile() ? QUrl::fromLocalFile(image) : QUrl();
 
     QString color = qEnvironmentVariable("SMECHDESKTOP_BG_COLOR");
@@ -89,12 +113,75 @@ void DesktopBackend::watch()
         m_watcher.addPath(file);
 }
 
-bool DesktopBackend::write(const QString &key, const QString &value)
+static QString localPath(const QString &pathOrUrl)
+{
+    return pathOrUrl.startsWith(QLatin1String("file:")) ? QUrl(pathOrUrl).toLocalFile() : pathOrUrl;
+}
+
+QStringList DesktopBackend::pictures(const QString &folder)
+{
+    QStringList found;
+    if (folder.isEmpty())
+        return found;
+    const QDir dir(folder);
+    const QStringList names = dir.entryList({QStringLiteral("*.png"), QStringLiteral("*.jpg"), QStringLiteral("*.jpeg"),
+                                             QStringLiteral("*.webp"), QStringLiteral("*.svg")}, QDir::Files, QDir::Name);
+    for (const QString &name : names)
+        found << dir.absoluteFilePath(name);
+    return found;
+}
+
+void DesktopBackend::setOutputs(const QStringList &outputs)
+{
+    m_outputs = outputs;
+    reload();
+}
+
+bool DesktopBackend::setOutputWallpaper(const QString &output, const QString &pathOrUrl)
+{
+    const QString path = localPath(pathOrUrl);
+    if (!m_outputs.contains(output) || path.contains(QLatin1Char('\n')) || !QFileInfo(path).isAbsolute()
+        || !QImageReader(path).canRead())
+        return false;
+    return write(QStringLiteral("Wallpaper.") + output, path);
+}
+
+bool DesktopBackend::setSlideshow(const QString &pathOrUrl)
+{
+    const QString folder = localPath(pathOrUrl);
+    if (folder.contains(QLatin1Char('\n')) || !QFileInfo(folder).isAbsolute() || pictures(folder).isEmpty())
+        return false;
+    QStringList drop;
+    for (const QString &output : std::as_const(m_outputs))
+        drop << QStringLiteral("Wallpaper.") + output;
+    return write(QStringLiteral("WallpaperSlideshow"), folder, drop);
+}
+
+void DesktopBackend::stopSlideshow()
+{
+    write(QStringLiteral("WallpaperSlideshow"), QString());
+}
+
+void DesktopBackend::nextWallpaper()
+{
+    ++m_slide;
+    reload();
+}
+
+bool DesktopBackend::write(const QString &key, const QString &value, const QStringList &drop)
 {
     ConfigFile config(userConfigPath());
     if (!config.load())
         return false;
-    config.setValue(QString(), key, value);
+    // Keys belong under [Branding], where Settings writes them.  Lines above any section (written by earlier
+    // versions) would be read first and hide what either of us writes later.
+    const QString section = QStringLiteral("Branding");
+    for (const QString &other : drop) {
+        config.remove(QString(), other);
+        config.remove(section, other);
+    }
+    config.remove(QString(), key);
+    config.setValue(section, key, value);
     if (!config.save())
         return false;
     reload();
@@ -107,7 +194,11 @@ bool DesktopBackend::setWallpaper(const QString &pathOrUrl)
     // A newline would add keys to the file.
     if (path.contains(QLatin1Char('\n')) || !QFileInfo(path).isAbsolute() || !QImageReader(path).canRead())
         return false;
-    return write(QStringLiteral("Wallpaper"), path);
+    // one picture for everything: the slideshow and the screens' own pictures end
+    QStringList drop{QStringLiteral("WallpaperSlideshow")};
+    for (const QString &output : std::as_const(m_outputs))
+        drop << QStringLiteral("Wallpaper.") + output;
+    return write(QStringLiteral("Wallpaper"), path, drop);
 }
 
 bool DesktopBackend::setMode(const QString &mode)

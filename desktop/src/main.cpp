@@ -47,6 +47,8 @@ static QQuickView *makeView(QScreen *screen, DesktopBackend *backend, DesktopMod
     view->setResizeMode(QQuickView::SizeRootObjectToView);
     view->setColor(backend->color());
     view->rootContext()->setContextProperty(QStringLiteral("desktop"), backend);
+    view->rootContext()->setContextProperty(QStringLiteral("outputName"), screen->name());
+    view->rootContext()->setContextProperty(QStringLiteral("severalOutputs"), QGuiApplication::screens().size() > 1);
     view->rootContext()->setContextProperty(QStringLiteral("files"), files);
     view->rootContext()->setContextProperty(QStringLiteral("showIcons"), screen == QGuiApplication::primaryScreen());
     view->engine()->addImageProvider(QStringLiteral("icon"), new IconProvider);
@@ -100,10 +102,18 @@ int main(int argc, char *argv[])
     }
 
     QHash<QScreen *, QQuickView *> views;
-    const auto add = [&](QScreen *s) { views.insert(s, makeView(s, &backend, &files)); };
+    const auto outputs = [&]() {
+        QStringList names;
+        for (QScreen *s : app.screens())
+            names << s->name();
+        backend.setOutputs(names);
+        for (QQuickView *view : std::as_const(views))
+            view->rootContext()->setContextProperty(QStringLiteral("severalOutputs"), names.size() > 1);
+    };
+    const auto add = [&](QScreen *s) { views.insert(s, makeView(s, &backend, &files)); outputs(); };
     for (QScreen *s : app.screens())
         add(s);
     QObject::connect(&app, &QGuiApplication::screenAdded, &app, add);
-    QObject::connect(&app, &QGuiApplication::screenRemoved, &app, [&](QScreen *s) { delete views.take(s); });
+    QObject::connect(&app, &QGuiApplication::screenRemoved, &app, [&](QScreen *s) { delete views.take(s); outputs(); });
     return app.exec();
 }
