@@ -3,6 +3,8 @@
 #include "FilesModel.h"
 
 #include <KCoreDirLister>
+#include <KBookmark>
+#include <KFilePlacesModel>
 #include <KIO/ApplicationLauncherJob>
 #include <KIO/BatchRenameJob>
 #include <KIO/ListJob>
@@ -40,6 +42,18 @@ FilesModel::FilesModel(QObject *parent)
     : QAbstractListModel(parent)
     , m_lister(new KCoreDirLister(this))
 {
+    m_places = new KFilePlacesModel(this);
+    connect(m_places, &QAbstractItemModel::modelReset, this, &FilesModel::placesChanged);
+    connect(m_places, &QAbstractItemModel::rowsInserted, this, &FilesModel::placesChanged);
+    connect(m_places, &QAbstractItemModel::rowsRemoved, this, &FilesModel::placesChanged);
+    connect(m_places, &QAbstractItemModel::dataChanged, this, &FilesModel::placesChanged);
+    connect(m_places, &KFilePlacesModel::setupDone, this, [this](const QModelIndex &index, bool success) {
+        emit placesChanged();
+        if (success && index.row() == m_mounting)
+            openUrl(m_places->url(index));
+        m_mounting = -1;
+    });
+    connect(m_places, &KFilePlacesModel::errorMessage, this, &FilesModel::failed);
     // Changes arrive in bursts while files are copied; rebuild once per burst.
     m_rebuild.setSingleShot(true);
     m_rebuild.setInterval(30);
@@ -415,17 +429,33 @@ QVariantList FilesModel::places() const
 
     const QString devices = tr("Devices");
     add(tr("Computer"), QStringLiteral("drive-harddisk"), QUrl::fromLocalFile(QStringLiteral("/")), devices);
-    const auto volumes = QStorageInfo::mountedVolumes();
-    for (const QStorageInfo &volume : volumes) {
-        const QString root = volume.rootPath();
-        // Only what a user plugged in or mounted themselves.
-        const bool plugged = root.startsWith(QLatin1String("/media/")) || root.startsWith(QLatin1String("/run/media/"))
-            || (root.startsWith(QLatin1String("/mnt/")) && volume.device().startsWith("/dev/")); // not tmpfs or network shares
-        if (!volume.isValid() || !plugged || !QFileInfo(root).isDir())
+    QVariantList bookmarks;
+    for (int row = 0; row < m_places->rowCount(); ++row) {
+        const QModelIndex index = m_places->index(row, 0);
+        if (m_places->isHidden(index))
             continue;
-        add(volume.displayName() == root ? QDir(root).dirName() : volume.displayName(), QStringLiteral("drive-removable-media"),
-            QUrl::fromLocalFile(root), devices);
+        const bool device = m_places->isDevice(index);
+        if (!device && m_places->bookmarkForIndex(index).metaDataItem(QStringLiteral("isSystemItem")) == QLatin1String("true"))
+            continue; // the standard entries are listed above
+        const bool unmounted = device && m_places->setupNeeded(index);
+        const QUrl url = unmounted ? QUrl() : m_places->url(index);
+        if (device && url.toLocalFile() == QLatin1String("/"))
+            continue;
+        QVariantMap entry{{QStringLiteral("name"), m_places->text(index)},
+                          {QStringLiteral("icon"), index.data(KFilePlacesModel::IconNameRole)},
+                          {QStringLiteral("url"), url},
+                          {QStringLiteral("group"), device ? devices : tr("Bookmarks")},
+                          {QStringLiteral("row"), row},
+                          {QStringLiteral("bookmark"), !device},
+                          {QStringLiteral("unmounted"), unmounted},
+                          {QStringLiteral("eject"), device && !unmounted
+                               && (m_places->isTeardownAllowed(index) || m_places->isEjectAllowed(index))}};
+        if (device)
+            out << entry;
+        else
+            bookmarks << entry;
     }
+    out << bookmarks;
     return out;
 }
 
@@ -455,6 +485,42 @@ void FilesModel::prepare(KJob *job)
                 search(text);
         });
     }
+}
+
+void FilesModel::addBookmark(const QUrl &url)
+{
+    if (url.isValid())
+        m_places->addPlace(nameOf(url), url, QStringLiteral("folder-bookmark"));
+}
+
+void FilesModel::removeBookmark(int row)
+{
+    const QModelIndex index = m_places->index(row, 0);
+    if (index.isValid() && !m_places->isDevice(index))
+        m_places->removePlace(index);
+}
+
+void FilesModel::mountPlace(int row)
+{
+    const QModelIndex index = m_places->index(row, 0);
+    if (!index.isValid())
+        return;
+    m_mounting = row;
+    m_places->requestSetup(index);
+}
+
+void FilesModel::ejectPlace(int row)
+{
+    const QModelIndex index = m_places->index(row, 0);
+    if (!index.isValid())
+        return;
+    const QString mount = m_places->url(index).toLocalFile();
+    if (!mount.isEmpty() && (m_url.toLocalFile() == mount || m_url.toLocalFile().startsWith(mount + QLatin1Char('/'))))
+        openUrl(QUrl::fromLocalFile(QDir::homePath())); // do not keep it busy ourselves
+    if (m_places->isEjectAllowed(index))
+        m_places->requestEject(index);
+    else
+        m_places->requestTeardown(index);
 }
 
 void FilesModel::properties()

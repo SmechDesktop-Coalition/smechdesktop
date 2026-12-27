@@ -14,7 +14,7 @@ add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/../ui ${CMAKE_CURRENT_BINARY_DIR}/u
 
 add_library(filescore STATIC src/FilesModel.cpp)
 target_include_directories(filescore PUBLIC src)
-target_link_libraries(filescore PUBLIC Qt6::Core Qt6::Gui Qt6::Widgets KF6::KIOCore KF6::KIOGui KF6::KIOWidgets)
+target_link_libraries(filescore PUBLIC Qt6::Core Qt6::Gui Qt6::Widgets KF6::KIOCore KF6::KIOGui KF6::KIOWidgets KF6::KIOFileWidgets)
 
 qt_add_executable(smechdesktop-files src/main.cpp)
 qt_add_qml_module(smechdesktop-files URI SmechDesktop.Files VERSION 1.0 QML_FILES qml/Main.qml)

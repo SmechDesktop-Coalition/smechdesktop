@@ -13,6 +13,7 @@
 
 class KCoreDirLister;
 class KJob;
+class KFilePlacesModel;
 namespace KIO { class ListJob; }
 
 // One folder (local or trash:/) with its selection and history. All file operations go through KIO.
@@ -33,6 +34,7 @@ class FilesModel : public QAbstractListModel
     Q_PROPERTY(int selectionCount READ selectionCount NOTIFY selectionChanged)
     Q_PROPERTY(bool loading READ loading NOTIFY loadingChanged)
     Q_PROPERTY(bool canUndo READ canUndo NOTIFY canUndoChanged)
+    Q_PROPERTY(QVariantList places READ places NOTIFY placesChanged)
     Q_PROPERTY(QString searching READ searching NOTIFY searchingChanged)
 
 public:
@@ -81,6 +83,11 @@ public:
     Q_INVOKABLE QString nameAt(int row) const;
     Q_INVOKABLE int firstSelected() const;
     Q_INVOKABLE QVariantList places() const;
+    // Bookmarks and devices are those of the KDE file dialogs; "row" is the one places() gave.
+    Q_INVOKABLE void addBookmark(const QUrl &url);
+    Q_INVOKABLE void removeBookmark(int row);
+    Q_INVOKABLE void mountPlace(int row);   // and open it
+    Q_INVOKABLE void ejectPlace(int row);
 
     Q_INVOKABLE void newFolder(const QString &name);
     Q_INVOKABLE void newTextFile(const QString &name);
@@ -122,6 +129,7 @@ signals:
     void loadingChanged();
     void canUndoChanged();
     void searchingChanged();
+    void placesChanged();
     void failed(const QString &message);
 
 private:
@@ -137,6 +145,8 @@ private:
     void show(KFileItemList items);
 
     KCoreDirLister *m_lister;
+    KFilePlacesModel *m_places;
+    int m_mounting = -1;
     QTimer m_rebuild;
     KFileItemList m_items;
     QUrl m_url;

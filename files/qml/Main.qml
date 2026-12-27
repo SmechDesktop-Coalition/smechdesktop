@@ -145,7 +145,7 @@ QQC2.ApplicationWindow {
                 anchors.fill: parent
                 anchors.margins: 8
                 clip: true
-                model: files.places()
+                model: files.places
                 delegate: Column {
                     id: place
                     required property var modelData
@@ -177,7 +177,15 @@ QQC2.ApplicationWindow {
                             id: placeMouse
                             anchors.fill: parent
                             hoverEnabled: true
-                            onClicked: files.openUrl(place.modelData.url)
+                            acceptedButtons: Qt.LeftButton | Qt.RightButton
+                            onClicked: event => {
+                                if (event.button === Qt.RightButton) {
+                                    if (!place.modelData.bookmark && !place.modelData.eject) return
+                                    placeMenu.place = place.modelData
+                                    placeMenu.popup()
+                                } else if (place.modelData.unmounted) files.mountPlace(place.modelData.row)
+                                else files.openUrl(place.modelData.url)
+                            }
                         }
                     }
                 }
@@ -624,6 +632,13 @@ QQC2.ApplicationWindow {
     component Entry: SMenuItem {}
 
     SMenu {
+        id: placeMenu
+        property var place: ({})
+        Entry { text: qsTr("Remove bookmark"); visible: !!placeMenu.place.bookmark; onTriggered: files.removeBookmark(placeMenu.place.row) }
+        Entry { text: qsTr("Unmount"); visible: !!placeMenu.place.eject; onTriggered: files.ejectPlace(placeMenu.place.row) }
+    }
+
+    SMenu {
         id: itemMenu
         Entry { text: qsTr("Open"); onTriggered: files.activateSelection() }
         Entry { text: qsTr("Open with..."); visible: !files.inTrash; onTriggered: files.openWith() }
@@ -646,6 +661,7 @@ QQC2.ApplicationWindow {
         Entry { text: qsTr("Undo"); enabled: files.canUndo; onTriggered: files.undo() }
         Entry { text: qsTr("Select all"); onTriggered: files.selectAll() }
         Entry { text: qsTr("Reload"); onTriggered: files.reload() }
+        Entry { text: qsTr("Bookmark this folder"); visible: !files.inTrash; onTriggered: files.addBookmark(files.url) }
         Entry { text: qsTr("Open terminal here"); visible: !files.inTrash; onTriggered: files.openTerminal() }
         Entry { text: qsTr("Properties"); onTriggered: files.properties() }
     }

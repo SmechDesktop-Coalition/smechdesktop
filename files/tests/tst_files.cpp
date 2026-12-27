@@ -231,6 +231,24 @@ private slots:
         QTRY_COMPARE(m.count(), 2);
     }
 
+    void bookmarksAreAddedAndRemoved()
+    {
+        FilesModel m;
+        const QUrl url = QUrl::fromLocalFile(m_dir->path());
+        const auto find = [&]() {
+            for (const QVariant &v : m.places())
+                if (v.toMap().value(QStringLiteral("url")).toUrl() == url)
+                    return v.toMap();
+            return QVariantMap();
+        };
+        QVERIFY(find().isEmpty());
+        m.addBookmark(url);
+        QTRY_VERIFY(!find().isEmpty());
+        QVERIFY(find().value(QStringLiteral("bookmark")).toBool());
+        m.removeBookmark(find().value(QStringLiteral("row")).toInt());
+        QTRY_VERIFY(find().isEmpty());
+    }
+
     void places()
     {
         FilesModel m;
