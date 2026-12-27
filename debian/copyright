@@ -14,12 +14,6 @@ Files: debian/*
 Copyright: 2026 Smech <andreiionutstefan.smech@gmail.com>, <smech@smech.xyz>
 License: GPL-3+
 
-Files: branding/smech/icons/hicolor/scalable/places/smechdesktop-folder.svg
-Copyright: KDE Visual Design Group and Breeze contributors
- 2026 Smech <andreiionutstefan.smech@gmail.com>, <smech@smech.xyz>
-License: LGPL-3+
-Comment: Derived from places/64/folder.svg of the Breeze icon theme (package kf6-breeze-icon-theme).
-
 Files: branding/smech/color-schemes/SmechDesktop.colors
  branding/smech/xdg/kdeglobals
 Copyright: Andrew Lake <jamboarder@gmail.com>
@@ -45,6 +39,12 @@ Comment: The Smech mascot, commissioned from a freelance designer in 2026.
  that the design is entirely original (no third-party stock or generated
  parts); that confirmation is still pending.
 
+Files: branding/smech/icons/hicolor/scalable/places/smechdesktop-folder.svg
+Copyright: KDE Visual Design Group and Breeze contributors
+ 2026 Smech <andreiionutstefan.smech@gmail.com>, <smech@smech.xyz>
+License: LGPL-3+
+Comment: Derived from places/64/folder.svg of the Breeze icon theme (package kf6-breeze-icon-theme).
+
 Files: LICENSES/GPL-3.0-or-later.txt
 Copyright: 2007 Free Software Foundation, Inc. <https://fsf.org/>
 License: GPL-3
@@ -53,6 +53,10 @@ License: GPL-3
  .
  On Debian systems, the complete text of the GNU General Public
  License version 3 can be found in "/usr/share/common-licenses/GPL-3".
+
+Files: LICENSES/LGPL-3.0-or-later.txt
+Copyright: 2007 Free Software Foundation, Inc. <https://fsf.org/>
+License: LGPL-3
 
 License: GPL-3+
  This program is free software: you can redistribute it and/or modify
@@ -525,3 +529,7 @@ License: LGPL-3+
  any later version.
  .
  On Debian systems the text of the license is in /usr/share/common-licenses/LGPL-3.
+
+License: LGPL-3
+ On Debian systems, the complete text of the GNU Lesser General Public License
+ version 3 can be found in "/usr/share/common-licenses/LGPL-3".
