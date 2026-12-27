@@ -32,7 +32,8 @@ QQC2.ApplicationWindow {
         { name: qsTr("Applications"), icon: "preferences-desktop-default-applications", hint: qsTr("Defaults and startup") },
         { name: qsTr("Session"), icon: "system-lock-screen", hint: qsTr("Lock, notifications, region") },
         { name: qsTr("Display"), icon: "video-display", hint: qsTr("Monitors and their layout") },
-        { name: qsTr("System"), icon: "computer", hint: qsTr("Hardware and software") }
+        { name: qsTr("System"), icon: "computer", hint: qsTr("Hardware and software") },
+        { name: qsTr("Shortcuts"), icon: "preferences-desktop-keyboard-shortcuts", hint: qsTr("Global keys") }
     ]
 
     RowLayout {
@@ -170,6 +171,7 @@ QQC2.ApplicationWindow {
                 SessionPage {}
                 DisplayPage {}
                 SystemPage {}
+                ShortcutsPage {}
             }
 
             // Saved / restarted notice, top right

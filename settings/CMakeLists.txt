@@ -12,7 +12,7 @@ include(GNUInstallDirs)
 add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/../ui ${CMAKE_CURRENT_BINARY_DIR}/ui)
 
 # The logic (file editor, validation, apply) as a library, so the tests can use it without a window.
-add_library(settingscore STATIC src/ConfigFile.cpp src/Backend.cpp src/SystemInfo.cpp src/Catalog.cpp src/DisplayConfig.cpp)
+add_library(settingscore STATIC src/ConfigFile.cpp src/Backend.cpp src/SystemInfo.cpp src/Catalog.cpp src/DisplayConfig.cpp src/Shortcuts.cpp)
 target_include_directories(settingscore PUBLIC src)
 target_link_libraries(settingscore PUBLIC Qt6::Core Qt6::Gui Qt6::DBus)
 
@@ -42,6 +42,7 @@ qt_add_qml_module(smechdesktop-settings
         qml/ApplicationsPage.qml
         qml/SessionPage.qml
         qml/DisplayPage.qml
+        qml/ShortcutsPage.qml
         qml/SettingFont.qml
         qml/SettingApp.qml
         qml/StartupRow.qml
@@ -60,6 +61,9 @@ add_test(NAME settings-logic COMMAND tst_settings)
 qt_add_executable(tst_display tests/tst_display.cpp)
 target_link_libraries(tst_display PRIVATE settingscore Qt6::Test)
 add_test(NAME display-logic COMMAND tst_display)
+qt_add_executable(tst_shortcuts tests/tst_shortcuts.cpp)
+target_link_libraries(tst_shortcuts PRIVATE settingscore Qt6::Test)
+add_test(NAME shortcuts-logic COMMAND tst_shortcuts)
 # The window must load: every QML file parses, every import resolves.  No display is needed.
 add_test(NAME qml-loads COMMAND smechdesktop-settings --self-test)
 set_tests_properties(qml-loads PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen;XDG_CONFIG_HOME=${CMAKE_BINARY_DIR}/test-config")

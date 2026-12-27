@@ -3,6 +3,7 @@
 #include "Backend.h"
 #include "Catalog.h"
 #include "DisplayConfig.h"
+#include "Shortcuts.h"
 #include "SystemInfo.h"
 
 #include <QCommandLineParser>
@@ -50,7 +51,7 @@ int main(int argc, char *argv[])
                             QStringLiteral("FILE"));
     parser.addOption(shot);
     QCommandLineOption shotPage(QStringLiteral("page"),
-                                QStringLiteral("The page to open: taskbar, appearance, windows, fonts, input, applications, session, display or system (or its number 0-8, in that order)."),
+                                QStringLiteral("The page to open: taskbar, appearance, windows, fonts, input, applications, session, display, system or shortcuts (or its number 0-9, in that order)."),
                                 QStringLiteral("PAGE"));
     parser.addOption(shotPage);
     QCommandLineOption withPending(QStringLiteral("with-pending"), QStringLiteral("For --screenshot: stage one change so the Apply bar shows."));
@@ -66,11 +67,13 @@ int main(int argc, char *argv[])
     SystemInfo systemInfo;
     Catalog catalog;
     DisplayConfig display;
+    Shortcuts shortcuts;
     QQmlApplicationEngine engine;
     engine.rootContext()->setContextProperty(QStringLiteral("backend"), &backend);
     engine.rootContext()->setContextProperty(QStringLiteral("systemInfo"), &systemInfo);
     engine.rootContext()->setContextProperty(QStringLiteral("catalog"), &catalog);
     engine.rootContext()->setContextProperty(QStringLiteral("display"), &display);
+    engine.rootContext()->setContextProperty(QStringLiteral("shortcuts"), &shortcuts);
     QObject::connect(
         &engine, &QQmlApplicationEngine::objectCreationFailed, &app, [] { QCoreApplication::exit(1); }, Qt::QueuedConnection);
     engine.loadFromModule("SmechDesktop.Settings", "Main");
@@ -80,7 +83,7 @@ int main(int argc, char *argv[])
     if (parser.isSet(shotPage)) {
         static const QStringList pages{QStringLiteral("taskbar"), QStringLiteral("appearance"), QStringLiteral("windows"), QStringLiteral("fonts"),
                                        QStringLiteral("input"), QStringLiteral("applications"), QStringLiteral("session"), QStringLiteral("display"),
-                                       QStringLiteral("system")};
+                                       QStringLiteral("system"), QStringLiteral("shortcuts")};
         const QString want = parser.value(shotPage).trimmed().toLower();
         int index = pages.indexOf(want);
         if (index < 0) {
